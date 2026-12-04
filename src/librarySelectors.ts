@@ -107,7 +107,9 @@ export function itemsWithoutExtraction(items: ZoteroItem[]): ZoteroItem[] {
 function matchingCitationKeyBase(item: ZoteroItem): string | undefined {
   const base = getStandardCitekey(item).toLowerCase().trim();
   const key = item.citekey?.toLowerCase().trim();
-  if (!base || !key || !key.startsWith(base)) return undefined;
+  if (base.length === 0 || key === undefined || key.length === 0 || !key.startsWith(base)) {
+    return undefined;
+  }
   const suffix = key.slice(base.length);
   return suffix === '' || /^[a-z]$/.test(suffix) ? base : undefined;
 }
@@ -120,13 +122,24 @@ export function citationKeyFamilies(items: ZoteroItem[]): Map<string, ZoteroItem
   const families = new Map<string, ZoteroItem[]>();
   for (const item of activeLibraryItems(items)) {
     const base = matchingCitationKeyBase(item);
-    if (base === undefined) continue;
+    if (base === undefined) {
+      continue;
+    }
     const family = families.get(base);
-    if (family === undefined) families.set(base, [item]);
-    else family.push(item);
+    if (family === undefined) {
+      families.set(base, [item]);
+    } else {
+      family.push(item);
+    }
   }
   return new Map([...families].filter(([, members]) => members.length > 1)
     .sort(([left], [right]) => left.localeCompare(right)));
+}
+
+function citationKeyFamilyItems(items: ZoteroItem[], citationKeyBase?: string): ZoteroItem[] {
+  return [...citationKeyFamilies(items)]
+    .filter(([base]) => citationKeyBase === undefined || base === citationKeyBase)
+    .flatMap(([, members]) => members);
 }
 
 export function selectItemsForCollection(
@@ -146,10 +159,8 @@ export function selectItemsForCollection(
       return itemsWithoutExtraction(items);
     case 'nonstandard-citekey':
       return nonstandardCitekeyItems(items);
-    case 'citekey-families': {
-      const families = citationKeyFamilies(items);
-      return citationKeyBase === undefined ? [...families.values()].flat() : families.get(citationKeyBase) ?? [];
-    }
+    case 'citekey-families':
+      return citationKeyFamilyItems(items, citationKeyBase);
     default:
       if (!collections.some(collection => collection.id === collectionId)) {
         throw new Error(`Unknown library view or collection id: ${collectionId}`);
