@@ -9,6 +9,7 @@ export interface VisibleLibraryItemsInput {
   selectedCollectionId: string;
   selectedTag: string | null;
   searchSettings: AdvancedSearchSettings;
+  citationKeyBase?: string;
 }
 
 export function activeLibraryItems(items: ZoteroItem[]): ZoteroItem[] {
@@ -25,8 +26,6 @@ export function collectionDescendantIds(collections: Collection[], collectionId:
       throw new Error('Collection traversal reached an empty collection id');
     }
 
-    // Only real collections have a parent; the synthetic library-root view never
-    // appears as a child of any collection.
     const children = collections.filter(
       collection => collection.kind === 'real' && collection.parentId === parentId,
     );
@@ -59,8 +58,6 @@ export function duplicateItems(items: ZoteroItem[]): ZoteroItem[] {
   const active = activeLibraryItems(items);
   const titleCounts = new Map<string, number>();
 
-  // Title-based duplicate detection only applies to items that have a title.
-  // A title-less item has no title to match on, so it cannot be a duplicate.
   active.forEach(item => {
     if (item.title === undefined) return;
     const normalizedTitle = item.title.trim().toLowerCase();
@@ -107,29 +104,49 @@ export function itemsWithoutExtraction(items: ZoteroItem[]): ZoteroItem[] {
   });
 }
 
+function matchingCitationKeyBase(item: ZoteroItem): string | undefined {
+  const base = getStandardCitekey(item).toLowerCase().trim();
+  const key = item.citekey?.toLowerCase().trim();
+  if (base.length === 0 || key === undefined || key.length === 0 || !key.startsWith(base)) {
+    return undefined;
+  }
+  const suffix = key.slice(base.length);
+  return suffix === '' || /^[a-z]$/.test(suffix) ? base : undefined;
+}
+
 export function nonstandardCitekeyItems(items: ZoteroItem[]): ZoteroItem[] {
-  return activeLibraryItems(items).filter(item => {
-    const standard = getStandardCitekey(item).toLowerCase().trim();
-    const citekey = item.citekey?.toLowerCase().trim();
+  return activeLibraryItems(items).filter(item => matchingCitationKeyBase(item) === undefined);
+}
 
-    if (standard.length === 0) return true;
-    if (citekey === undefined) return true;
-    if (citekey.length === 0) return true;
-
-    const suffix = citekey.slice(standard.length);
-    let matchesStandard = citekey === standard;
-    if (!matchesStandard && citekey.startsWith(standard)) {
-      matchesStandard = /^[a-z]$/.test(suffix);
+export function citationKeyFamilies(items: ZoteroItem[]): Map<string, ZoteroItem[]> {
+  const families = new Map<string, ZoteroItem[]>();
+  for (const item of activeLibraryItems(items)) {
+    const base = matchingCitationKeyBase(item);
+    if (base === undefined) {
+      continue;
     }
+    const family = families.get(base);
+    if (family === undefined) {
+      families.set(base, [item]);
+    } else {
+      family.push(item);
+    }
+  }
+  return new Map([...families].filter(([, members]) => members.length > 1)
+    .sort(([left], [right]) => left.localeCompare(right)));
+}
 
-    return !matchesStandard;
-  });
+function citationKeyFamilyItems(items: ZoteroItem[], citationKeyBase?: string): ZoteroItem[] {
+  return [...citationKeyFamilies(items)]
+    .filter(([base]) => citationKeyBase === undefined || base === citationKeyBase)
+    .flatMap(([, members]) => members);
 }
 
 export function selectItemsForCollection(
   items: ZoteroItem[],
   collections: Collection[],
   collectionId: string,
+  citationKeyBase?: string,
 ): ZoteroItem[] {
   switch (collectionId) {
     case 'all':
@@ -142,6 +159,8 @@ export function selectItemsForCollection(
       return itemsWithoutExtraction(items);
     case 'nonstandard-citekey':
       return nonstandardCitekeyItems(items);
+    case 'citekey-families':
+      return citationKeyFamilyItems(items, citationKeyBase);
     default:
       if (!collections.some(collection => collection.id === collectionId)) {
         throw new Error(`Unknown library view or collection id: ${collectionId}`);
@@ -179,10 +198,6 @@ export function selectTagCloud(items: ZoteroItem[], limit: number): [string, num
     .slice(0, limit);
 }
 
-// Canonical case-insensitive string projection used to compare two items on a
-// given column. This is the single comparison source of truth for library
-// sorting: the @tanstack/react-table sortingFn (see columnModel.ts) consumes it,
-// so header-click sort order is defined here and nowhere else.
 export function sortableValue(item: ZoteroItem, sortKey: SortKey): string {
   if (sortKey === 'creators_compact') {
     return formatCreatorsCompact(item.creators).toLowerCase();
@@ -205,16 +220,15 @@ export function sortableValue(item: ZoteroItem, sortKey: SortKey): string {
   return String(value).toLowerCase();
 }
 
-// Filtering pipeline only. Row ordering is owned by the table's sorting state
-// (TanStack), driven by sortableValue above — there is no second sort here.
 export function selectVisibleLibraryItems({
   items,
   collections,
   selectedCollectionId,
   selectedTag,
   searchSettings,
+  citationKeyBase,
 }: VisibleLibraryItemsInput): ZoteroItem[] {
-  const selectedItems = selectItemsForCollection(items, collections, selectedCollectionId);
+  const selectedItems = selectItemsForCollection(items, collections, selectedCollectionId, citationKeyBase);
   let tagFilteredItems = selectedItems;
   if (selectedTag !== null) {
     tagFilteredItems = selectedItems.filter(item => item.tags.includes(selectedTag));

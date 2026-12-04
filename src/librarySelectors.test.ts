@@ -66,9 +66,6 @@ describe('library selectors', () => {
   ];
 
   it('throws on an unknown or stale collection id that is neither a sentinel nor present', () => {
-    // The selector is a loud invariant guard: an id that is not a view sentinel
-    // and not a present collection must never silently render as empty. App
-    // state reconciliation is responsible for ensuring such an id never arrives.
     expect(() => selectItemsForCollection(items, collections, 'GONE999')).toThrow(
       'Unknown library view or collection id: GONE999',
     );
@@ -86,10 +83,6 @@ describe('library selectors', () => {
   });
 
   it('applies collection tree, tag, and search filters in one selector path', () => {
-    // The selector now owns filtering only; row ordering belongs to the table's
-    // sorting state. This proves the collection-tree + tag + search filters
-    // compose: the 'algebra' tag and query keep only the two algebra items in
-    // the root tree, dropping the topology grandchild and the trashed item.
     const selected = selectVisibleLibraryItems({
       items,
       collections,
@@ -104,10 +97,6 @@ describe('library selectors', () => {
   });
 
   it('projects case-insensitive comparison keys per column for table sorting', () => {
-    // sortableValue is the single comparison source consumed by the TanStack
-    // sortingFn. Title projection is case-folded; creators_compact uses the
-    // compact author formatter; arrays join their entries; absent values sort
-    // as the empty string.
     const titledItem = item('cased', 'ZEBRA Theory', [], [], false);
     const taggedItem = { ...titledItem, tags: ['Algebra', 'Topology'] };
     const titlelessItem: ZoteroItem = { ...titledItem, title: undefined };
@@ -116,6 +105,44 @@ describe('library selectors', () => {
     expect(sortableValue(titledItem, 'creators_compact')).toBe('lovelace');
     expect(sortableValue(taggedItem, 'tags')).toBe('algebra topology');
     expect(sortableValue(titlelessItem, 'title')).toBe('');
+  });
+
+  it('selects families by metadata-derived base, not by trimming the key itself', () => {
+    function record(id: string, surname: string, citekey: string | null, date?: string): ZoteroItem {
+      return { ...item(id, id, [], [], false, citekey), date,
+        creators: [{ firstName: '', lastName: surname, creatorType: 'author' }] };
+    }
+    const records = [
+      record('mori-preprint', 'Mori', 'Mor19', '2019'),
+      record('mori-publication', 'Mori', 'Mor19a', '2019'),
+      record('mori-other-work', 'Mori', 'MOR19B', '2019'),
+      record('mo-base', 'Mo', 'Mo'),
+      record('mo-suffix', 'Mo', 'Mob'),
+      record('mor-base', 'Mora', 'Mor'),
+      record('mor-suffix', 'Mora', 'Mora'),
+      record('singleton', 'Doe', 'Doe19', '2019'),
+      record('custom-key', 'Doe', 'Mor19c', '2019'),
+      record('missing-key', 'Mori', null, '2019'),
+      { ...record('deleted', 'Mori', 'Mor19d', '2019'), inTrash: true },
+      { ...record('no-metadata', 'Mori', 'Mor19e', '2019'), creators: [] },
+    ];
+    const view = 'citekey-families';
+    expect(countItemsForCollection(records, collections, view)).toBe(7);
+    expect(selectItemsForCollection(records, collections, view, 'mor19').map(entry => entry.id))
+      .toEqual(['mori-preprint', 'mori-publication', 'mori-other-work']);
+    expect(selectItemsForCollection(records, collections, view, 'mo').map(entry => entry.id))
+      .toEqual(['mo-base', 'mo-suffix']);
+    expect(selectItemsForCollection(records, collections, view, 'mor').map(entry => entry.id))
+      .toEqual(['mor-base', 'mor-suffix']);
+    expect(selectItemsForCollection(records, collections, view, 'doe19')).toEqual([]);
+    const ambiguous = [record('mo-base', 'Mo', 'Mo'), record('mo-suffix', 'Mo', 'Mor')];
+    expect(selectItemsForCollection(ambiguous, collections, view, 'mo')).toEqual(ambiguous);
+    expect(selectItemsForCollection(ambiguous, collections, view, 'mor')).toEqual([]);
+    expect(nonstandardCitekeyItems(records).map(entry => entry.id))
+      .toEqual(['custom-key', 'missing-key', 'no-metadata']);
+    expect(selectVisibleLibraryItems({ items: records, collections, selectedCollectionId: view,
+      selectedTag: null, searchSettings: searchSettings('publication'), citationKeyBase: 'mor19',
+    }).map(entry => entry.id)).toEqual(['mori-publication']);
   });
 
   it('accepts generated citekeys with standard disambiguation suffixes', () => {
