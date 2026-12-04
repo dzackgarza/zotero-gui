@@ -326,7 +326,12 @@ export default function App() {
           <SidebarCollections
             collections={collections}
             selectedCollectionId={selectedCollectionId}
-            onSelectCollection={setSelectedCollectionId}
+            onSelectCollection={(id) => {
+              setSelectedCollectionId(id);
+              if (id === 'citekey-families') {
+                setSelectedItemId(null);
+              }
+            }}
             items={items}
             selectedTag={selectedTag}
             onSelectTag={setSelectedTag}
