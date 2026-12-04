@@ -17,6 +17,7 @@ type ScenarioName =
   | 'attachment-missing-path'
   | 'add-item'
   | 'citation-items'
+  | 'citation-key-families'
   | 'toast-timing';
 
 interface ScenarioState {
@@ -39,6 +40,7 @@ const ScenarioRequestSchema = z.strictObject({
     'attachment-missing-path',
     'add-item',
     'citation-items',
+    'citation-key-families',
     'toast-timing',
   ]),
 });
@@ -151,6 +153,28 @@ function citationLibrary(): LibraryPayload {
   };
 }
 
+function citationKeyFamilyLibrary(): LibraryPayload {
+  function record(id: string, title: string, surname: string, citekey: string, date?: string): LibraryPayload['items'][number] {
+    return { ...itemBase(id, title), date, citekey,
+      creators: [{ firstName: '', lastName: surname, creatorType: 'author' }] };
+  }
+  return {
+    items: [
+      record('MORI_PRE', 'Mori preprint', 'Mori', 'Mor19', '2019'),
+      record('MORI_PUB', 'Mori publication', 'Mori', 'Mor19a', '2019'),
+      record('MORI_OTHER', 'Mori distinct work', 'Mori', 'Mor19b', '2019'),
+      record('MO_BASE', 'Mo first work', 'Mo', 'Mo'),
+      record('MO_SUFFIX', 'Mo second work', 'Mo', 'Mob'),
+      record('MOR_BASE', 'Mora first work', 'Mora', 'Mor'),
+      record('MOR_SUFFIX', 'Mora second work', 'Mora', 'Mora'),
+      record('SINGLE', 'Unrelated singleton', 'Doe', 'Doe19', '2019'),
+      record('CUSTOM', 'Custom assigned key', 'Doe', 'Mor19c', '2019'),
+      { ...record('TRASH', 'Trashed work', 'Mori', 'Mor19d', '2019'), inTrash: true },
+    ],
+    collections: [{ kind: 'library-root', id: 'all', name: 'My Library' }],
+  };
+}
+
 const SCENARIO_FACTORIES: Record<ScenarioName, () => ScenarioState> = {
   ready: () => scenario('ready', ['ok'], [readyLibrary()], null),
   'startup-pending': () => scenario('startup-pending', ['pending'], [], null),
@@ -160,6 +184,7 @@ const SCENARIO_FACTORIES: Record<ScenarioName, () => ScenarioState> = {
   'attachment-missing-path': () => scenario('attachment-missing-path', ['ok'], [attachmentMissingPathLibrary(), attachmentMissingPathLibrary()], null),
   'add-item': () => scenario('add-item', ['ok', 'ok'], [readyLibrary(), readyLibrary()], null),
   'citation-items': () => scenario('citation-items', ['ok'], [citationLibrary()], null),
+  'citation-key-families': () => scenario('citation-key-families', ['ok'], [citationKeyFamilyLibrary()], null),
   'toast-timing': () => scenario('toast-timing', ['ok'], [citationLibrary()], null),
 };
 

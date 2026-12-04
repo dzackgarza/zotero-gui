@@ -34,6 +34,19 @@ After dependency changes, restart the frontend with `just dev` and hard-reload t
 The frontend implementation runs Vite with forced dependency optimization so stale `/node_modules/.vite/deps/` URLs are regenerated instead of reusing an outdated optimizer cache.
 Use `just diagnostic-live-vite-deps` against the running frontend to verify that the current server is serving every optimized dependency recorded by Vite.
 
+### Compare citation-key variants
+
+Under **Views**, choose **Citation Key Families** and select a base key. The table
+shows the active records in that family; the usual search, sorting, and item
+inspector remain available. A family contains at least two records whose keys
+match the library's metadata-derived Better BibTeX formula, either exactly or
+with the existing single-letter disambiguation suffix (case-insensitive).
+This is a candidate comparison, not a duplicate or merge decision. The
+**Nonstandard Citation Key** view shows missing keys and keys that do not match
+the convention, including custom or historical assignments. A matching key
+cannot by itself establish whether it was automatically generated or assigned
+manually.
+
 ## Configuration
 
 - `zotero-gui.config.json` is required at startup and must contain the server port, immutable Zotero DB URI, Zotero storage directory, resolver manifest path, resolver execution limits, and Zotero write endpoint.

@@ -3,7 +3,7 @@ import { RefreshCw, Terminal } from 'lucide-react';
 import type { AdvancedSearchSettings, ZoteroItem } from './types';
 import { ApiErrorResponseSchema } from './schemas';
 import { DEFAULT_COLUMNS } from './data/samples';
-import { selectVisibleLibraryItems } from './librarySelectors';
+import { citationKeyFamilies, selectVisibleLibraryItems } from './librarySelectors';
 import { reconcileSelectedLibraryView, selectActiveViewName, selectModalImportCollections } from './libraryViews';
 import { isCitable, toFormattedCitation } from './utils/citation';
 import { DEFAULT_SEARCH_FIELDS } from './utils/fuzzy';
@@ -12,7 +12,6 @@ import { createAppCommands } from './appCommands';
 import { resetColumnLayout, useLibraryTableState } from './useLibraryTable';
 import { THEME_CLASSES, useThemePreference } from './useThemePreference';
 
-// Top level components
 import TopBar from './components/TopBar';
 import SidebarCollections from './components/SidebarCollections';
 import InspectorPanel from './components/InspectorPanel';
@@ -22,7 +21,6 @@ import AddByIdentifierModal from './components/AddByIdentifierModal';
 import LibraryTable from './components/LibraryTable';
 
 export default function App() {
-  // --- Core Library State (loaded from live Zotero DB via /api/library) ---
   const {
     items,
     collections,
@@ -34,9 +32,9 @@ export default function App() {
 
   const [theme, setTheme] = useThemePreference();
 
-  // --- UI Interactivity/Focus States ---
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [selectedCollectionId, setSelectedCollectionId] = useState<string>('all');
+  const [selectedCitationKeyBase, setSelectedCitationKeyBase] = useState<string>();
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [expandedItems, setExpandedItems] = useState<Set<string>>(new Set());
 
@@ -44,7 +42,6 @@ export default function App() {
   const [isAddByIdentifierOpen, setIsAddByIdentifierOpen] = useState(false);
   const paletteHostRef = useRef<CommandPaletteHostHandle>(null);
 
-  // Search setups
   const [searchSettings, setSearchSettings] = useState<AdvancedSearchSettings>(() => {
     const fields: Record<string, boolean> = {};
     DEFAULT_COLUMNS.forEach(col => {
@@ -58,10 +55,8 @@ export default function App() {
     };
   });
 
-  // Notifications
   const [toast, setToast] = useState<string | null>(null);
 
-  // Global Escape handling for non-palette overlays.
   useEffect(() => {
     const handleGlobalKeys = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -72,9 +67,6 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleGlobalKeys);
   }, []);
 
-  // A single pending dismissal timer, keyed to the most recent toast. Each new
-  // toast cancels the previous toast's timer so an earlier timer can never
-  // dismiss a later toast: every toast gets its own full 3000ms lifetime.
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const showToast = (msg: string) => {
     if (toastTimerRef.current !== null) {
@@ -87,8 +79,6 @@ export default function App() {
     }, 3000);
   };
 
-  // Cancel any pending dismissal timer on unmount so it cannot fire against an
-  // unmounted component.
   useEffect(() => () => {
     if (toastTimerRef.current !== null) {
       clearTimeout(toastTimerRef.current);
@@ -110,13 +100,11 @@ export default function App() {
     showToast('Successfully added item to Zotero.');
   };
 
-  // Reload from live DB
   const reloadFromDb = () => {
     reloadLibrary();
     showToast('Reloading from Zotero DB…');
   };
 
-  // Core backup exports
   const exportDatabaseJson = () => {
     const { columnVisibility, columnOrder, columnSizing } = libraryTable.getState();
     const columns = { columnVisibility, columnOrder, columnSizing };
@@ -133,7 +121,6 @@ export default function App() {
     showToast('Database backup exported to JSON!');
   };
 
-  // Generate an APA citation via the shared Citation.js mapping (citeproc).
   const copyCitationFormatted = () => {
     let selectedItem: ZoteroItem | null = null;
     if (selectedItemId !== null) {
@@ -148,10 +135,6 @@ export default function App() {
       showToast('Please select a bibliography item first.');
       return;
     }
-    // A non-citable selection (e.g. a standalone attachment) has no
-    // bibliographic citation form; toFormattedCitation would throw. Do not
-    // invoke the citation action for it — the citation module's citability
-    // predicate is the single source of truth for this decision.
     if (!isCitable(selectedItem)) {
       showToast('This item type cannot be cited.');
       return;
@@ -166,11 +149,6 @@ export default function App() {
     fetch(`/api/attachments/${encodeURIComponent(attachmentId)}/open`, { method: 'POST' })
       .then(async response => {
         if (!response.ok) {
-          // The route returns a structured { error: { kind, message } } body on
-          // failure (the same ApiError shape the library-load path consumes).
-          // Surface the server's real message so the user sees why the open
-          // failed (e.g. the attachment has no local file path), not a bare
-          // status code that hides the cause.
           const payload = ApiErrorResponseSchema.parse(await response.json());
           throw new Error(payload.error.message);
         }
@@ -179,12 +157,6 @@ export default function App() {
       .catch((error: Error) => showToast(error.message));
   };
 
-  // Reconcile the selection against live collections BEFORE it drives view
-  // derivation. A live reload can drop the selected collection; the stale id
-  // must not reach selectItemsForCollection (whose unknown-id guard throws).
-  // Deriving the corrected id during render keeps the selection a correct
-  // function of live data; the effect below syncs it back into state so the
-  // sidebar highlight and active-view name stay consistent.
   const reconciledCollectionId = reconcileSelectedLibraryView(collections, selectedCollectionId);
 
   useEffect(() => {
@@ -193,16 +165,21 @@ export default function App() {
     }
   }, [reconciledCollectionId, selectedCollectionId]);
 
+  const isCitationKeyFamilyView = reconciledCollectionId === 'citekey-families';
+  const families = useMemo(() => isCitationKeyFamilyView ? citationKeyFamilies(items) : new Map<string, ZoteroItem[]>(),
+    [isCitationKeyFamilyView, items]);
+  const activeCitationKeyBase = selectedCitationKeyBase !== undefined && families.has(selectedCitationKeyBase)
+    ? selectedCitationKeyBase : families.keys().next().value;
+
   const filteredLibraryItems = useMemo(() => selectVisibleLibraryItems({
     items,
     collections,
     selectedCollectionId: reconciledCollectionId,
     selectedTag,
     searchSettings,
-  }), [collections, items, searchSettings, reconciledCollectionId, selectedTag]);
+    citationKeyBase: activeCitationKeyBase,
+  }), [collections, items, searchSettings, reconciledCollectionId, selectedTag, activeCitationKeyBase]);
 
-  // Headless table engine (column visibility/order/sizing/sorting + persistence).
-  // Sorting state lives here and orders rows via the columnModel sortingFn.
   const {
     table: libraryTable,
     columnLayoutStorageError,
@@ -285,7 +262,6 @@ export default function App() {
 
   const getCollectionName = () => selectActiveViewName(collections, reconciledCollectionId);
 
-  // --- Commands List for Palette ---
   const commandsList = createAppCommands({
     reloadFromDb,
     setTheme,
@@ -308,7 +284,6 @@ export default function App() {
   return (
     <div className={`h-screen flex flex-col overflow-hidden text-xs ${THEME_CLASSES[theme].app}`}>
       
-      {/* Top Menu Bar */}
       <div className="h-9 bg-[#323233] flex items-center px-3 border-b border-[#2b2b2b] text-xs space-x-4 shrink-0 select-none">
         <div className="flex items-center space-x-2 shrink-0">
           <div className="w-3 h-3 rounded-full bg-[#ff5f56]"></div>
@@ -334,7 +309,6 @@ export default function App() {
         </div>
       </div>
 
-      {/* 1. Header Toolbar container */}
       <TopBar
         searchSettings={searchSettings}
         onChangeSearchSettings={setSearchSettings}
@@ -346,10 +320,8 @@ export default function App() {
         setTheme={setTheme}
       />
 
-      {/* Main Workspace Frame split */}
       <div className="flex-1 flex overflow-hidden min-h-0 relative">
         
-        {/* 2. Left Activity rail & Sidebar Explorer */}
         <div className={`w-60 flex flex-col shrink-0 ${THEME_CLASSES[theme].subpanel}`}>
           <SidebarCollections
             collections={collections}
@@ -362,10 +334,8 @@ export default function App() {
           />
         </div>
 
-        {/* 3. Main Central Bibliographic Table Area */}
         <div className={`flex-1 flex flex-col min-w-0 relative ${THEME_CLASSES[theme].workspace}`}>
           
-          {/* List operations bar */}
           <div className={`h-8 px-3.5 border-b flex items-center justify-between text-[11px] shrink-0 ${theme === 'code-dark' ? 'bg-[#252526] border-[#2b2b2b]' : 'border-slate-900 bg-slate-950/80'}`}>
             <div className={`flex items-center gap-2 ${theme === 'code-dark' ? 'text-[#808080]' : 'text-slate-400'}`}>
               <span>Showing: <strong className={theme === 'code-dark' ? 'text-white' : 'text-sky-400'}>{filteredLibraryItems.length} entries</strong></span>
@@ -377,6 +347,36 @@ export default function App() {
               )}
             </div>
           </div>
+
+          {isCitationKeyFamilyView && (
+            <section aria-label="Citation key family browser" className="px-3.5 py-2 border-b border-slate-500/30 text-xs space-y-2">
+              {families.size > 0 ? (
+                <label className="flex items-center gap-2">
+                  Base citation key
+                  <select
+                    className={`rounded border border-slate-500/40 px-2 py-1 ${THEME_CLASSES[theme].table}`}
+                    value={activeCitationKeyBase}
+                    onChange={event => {
+                      setSelectedCitationKeyBase(event.target.value);
+                      setSelectedItemId(null);
+                    }}
+                  >
+                    {[...families].map(([base, members]) => (
+                      <option key={base} value={base}>{base} ({members.length})</option>
+                    ))}
+                  </select>
+                  <span>{families.size} families</span>
+                </label>
+              ) : <p>No citation key families found.</p>}
+              <p>Compare items whose keys match the library formula, with or without its single-letter suffix. These are candidates, not confirmed duplicates or proof of how a key was assigned. Keys outside the convention can be inspected in{' '}
+                <button type="button" className="underline" onClick={() => {
+                  setSelectedCollectionId('nonstandard-citekey');
+                  setSelectedTag(null);
+                  setSelectedItemId(null);
+                }}>Nonstandard Citation Key</button>.
+              </p>
+            </section>
+          )}
 
           <LibraryTable
             table={libraryTable}
@@ -395,7 +395,6 @@ export default function App() {
           />
         </div>
 
-        {/* 4. Right side Inspector detail panel */}
         {activeSelectedItem && (
           <div className="w-80 shrink-0">
             <InspectorPanel
@@ -409,7 +408,6 @@ export default function App() {
         )}
       </div>
 
-      {/* Command palette overlay portal */}
       <CommandPaletteHost
         ref={paletteHostRef}
         items={items}
@@ -419,7 +417,6 @@ export default function App() {
         commands={commandsList}
       />
 
-      {/* Advanced search selector modal portal */}
       <AdvancedSearchModal
         isOpen={isAdvancedSearchOpen}
         onClose={() => setIsAdvancedSearchOpen(false)}
@@ -429,7 +426,6 @@ export default function App() {
         columns={DEFAULT_COLUMNS}
       />
 
-      {/* Add by identifier modal portal */}
       <AddByIdentifierModal
         isOpen={isAddByIdentifierOpen}
         onClose={() => setIsAddByIdentifierOpen(false)}
@@ -438,7 +434,6 @@ export default function App() {
         theme={theme}
       />
 
-      {/* Toast Alert popup */}
       {toast && (
         <div className="fixed bottom-10 right-4 z-49 bg-blue-600 text-white font-semibold text-xs px-4 py-2.5 rounded-md shadow-2xl border border-blue-500 animate-slide-up flex items-center gap-2">
           <Terminal className="h-4 w-4" />
