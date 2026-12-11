@@ -1,0 +1,8 @@
+{
+  "$schema": "https://likec4.dev/schemas/config.json",
+  "name": "zotero-gui",
+  "title": "Zotero GUI architecture",
+  "metadata": {
+    "description": "Source-derived semantic architecture at 63e50926d15007d2faa42297fda16d3248188dea"
+  }
+}

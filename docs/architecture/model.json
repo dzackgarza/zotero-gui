@@ -1,0 +1,3474 @@
+{
+  "_stage": "computed",
+  "projectId": "zotero-gui",
+  "project": {
+    "id": "zotero-gui",
+    "title": "Zotero GUI architecture",
+    "metadata": {
+      "description": "Source-derived semantic architecture at 63e50926d15007d2faa42297fda16d3248188dea"
+    }
+  },
+  "specification": {
+    "tags": {
+      "build": {
+        "color": "tomato"
+      },
+      "external": {
+        "color": "grass"
+      },
+      "generated": {
+        "color": "blue"
+      },
+      "legacy": {
+        "color": "ruby"
+      },
+      "owned": {
+        "color": "orange"
+      },
+      "test": {
+        "color": "indigo"
+      },
+      "upstream": {
+        "color": "pink"
+      }
+    },
+    "elements": {
+      "repository": {
+        "style": {}
+      },
+      "application": {
+        "style": {}
+      },
+      "library": {
+        "style": {}
+      },
+      "subsystem": {
+        "style": {}
+      },
+      "datastore": {
+        "style": {
+          "shape": "cylinder"
+        }
+      },
+      "externalProcess": {
+        "style": {}
+      },
+      "externalService": {
+        "style": {}
+      },
+      "actor": {
+        "style": {}
+      }
+    },
+    "relationships": {},
+    "deployments": {},
+    "metadataKeys": [
+      "entrypoints",
+      "evidence",
+      "ownership",
+      "sourcePaths",
+      "sourceRevision",
+      "state"
+    ],
+    "customColors": {}
+  },
+  "elements": {
+    "project": {
+      "metadata": {
+        "sourcePaths": [
+          "src/main.tsx",
+          "src/App.tsx",
+          "src/server/main.ts",
+          "src/server/server.ts"
+        ],
+        "ownership": "Repository-owned application and adapters. React, TanStack Table, Radix, Citation.js, fzf and Zod are external libraries. Zotero owns the authoritative library and import semantics. Resolver implementations are tracked application code, while provider records are external data.",
+        "sourceRevision": "63e50926d15007d2faa42297fda16d3248188dea"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/main.tsx",
+          "title": "src/main.tsx"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/App.tsx",
+          "title": "src/App.tsx"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/main.ts",
+          "title": "src/server/main.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "React; TypeScript; Express; node:sqlite; resolver subprocesses",
+      "description": {
+        "txt": "A React library browser backed by an Express adapter to a local Zotero SQLite database. The application reads and validates library snapshots, supports collection/tag/diagnostic views, fuzzy search, citations and attachment launching, and imports identifiers through command-based resolvers and Zotero's external write endpoint."
+      },
+      "title": "Zotero GUI",
+      "kind": "repository",
+      "id": "project"
+    },
+    "zotero": {
+      "metadata": {
+        "ownership": "External dependency; implementation is outside this repository"
+      },
+      "style": {},
+      "tags": [
+        "external"
+      ],
+      "technology": "SQLite file; HTTP /version and /write",
+      "description": {
+        "txt": "Owns SQLite schema/storage, authoritative import operations, translator field mapping and version availability."
+      },
+      "title": "Zotero library and write add-on",
+      "kind": "externalService",
+      "id": "zotero"
+    },
+    "services": {
+      "metadata": {
+        "ownership": "External dependency; implementation is outside this repository"
+      },
+      "style": {},
+      "tags": [
+        "external"
+      ],
+      "technology": "HTTPS",
+      "description": {
+        "txt": "DOI negotiation, arXiv BibTeX, Open Library Books API and zbMATH document search."
+      },
+      "title": "Bibliographic providers",
+      "kind": "externalService",
+      "id": "services"
+    },
+    "desktop": {
+      "metadata": {
+        "ownership": "External dependency; implementation is outside this repository"
+      },
+      "style": {},
+      "tags": [
+        "external"
+      ],
+      "technology": "xdg-open child process",
+      "description": {
+        "txt": "Opens an existing configured Zotero attachment with the desktop file association."
+      },
+      "title": "Desktop file opener",
+      "kind": "externalProcess",
+      "id": "desktop"
+    },
+    "project.engineering": {
+      "metadata": {
+        "sourcePaths": [
+          "package.json",
+          "vite.config.ts",
+          "src/server/liveDiagnostics.ts"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/package.json",
+          "title": "package.json"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/vite.config.ts",
+          "title": "vite.config.ts"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/liveDiagnostics.ts",
+          "title": "src/server/liveDiagnostics.ts"
+        }
+      ],
+      "tags": [
+        "test",
+        "build"
+      ],
+      "technology": "Vite; Vitest; Playwright; Node",
+      "description": {
+        "txt": "Vite/React/Tailwind build and proxy configuration, TypeScript/Vitest/Playwright tooling, fixture API and resolver tests, plus opt-in diagnostics that inspect the configured database/providers or create a diagnostic item through Zotero."
+      },
+      "title": "Build, tests and explicit live diagnostics",
+      "kind": "subsystem",
+      "id": "project.engineering"
+    },
+    "project.browser": {
+      "metadata": {
+        "sourcePaths": "src/App.tsx",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/App.tsx",
+          "title": "src/App.tsx"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "React",
+      "description": {
+        "txt": "Composes the live-library workspace and browser-only feature state."
+      },
+      "title": "Browser application",
+      "kind": "application",
+      "id": "project.browser"
+    },
+    "project.contracts": {
+      "metadata": {
+        "sourcePaths": [
+          "src/schemas.ts",
+          "src/types.ts"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/schemas.ts",
+          "title": "src/schemas.ts"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/types.ts",
+          "title": "src/types.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "TypeScript; Zod",
+      "description": {
+        "txt": "Defines item/creator/attachment/collection types, distinguishes real collections with Zotero keys from synthetic root views, validates library/API/resolver payloads and supplies shared invariant helpers."
+      },
+      "title": "Shared domain and wire schemas",
+      "kind": "library",
+      "id": "project.contracts"
+    },
+    "project.server": {
+      "metadata": {
+        "sourcePaths": [
+          "src/server/main.ts",
+          "src/server/server.ts"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/main.ts",
+          "title": "src/server/main.ts"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/server.ts",
+          "title": "src/server/server.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Express; Node",
+      "description": {
+        "txt": "Provides the browser API, database snapshot projection, resolver execution and attachment launcher."
+      },
+      "title": "Local HTTP and data adapters",
+      "kind": "application",
+      "id": "project.server"
+    },
+    "project.providers": {
+      "metadata": {
+        "sourcePaths": [
+          "resolver-plugins/doi.mjs",
+          "resolver-plugins/isbn.mjs"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/resolver-plugins/doi.mjs",
+          "title": "resolver-plugins/doi.mjs"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/resolver-plugins/isbn.mjs",
+          "title": "resolver-plugins/isbn.mjs"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Node ESM",
+      "description": {
+        "txt": "Standalone stdin-to-BibTeX programs implement provider-specific normalization and record extraction."
+      },
+      "title": "Repository-owned identifier resolver programs",
+      "kind": "library",
+      "id": "project.providers"
+    },
+    "project.browser.shell": {
+      "metadata": {
+        "sourcePaths": [
+          "src/App.tsx",
+          "src/main.tsx",
+          "src/ErrorBoundary.tsx"
+        ],
+        "state": "Selections, search, expansion and toast state are in-memory React state; export creates a browser download.",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/App.tsx",
+          "title": "src/App.tsx"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/main.tsx",
+          "title": "src/main.tsx"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/ErrorBoundary.tsx",
+          "title": "src/ErrorBoundary.tsx"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "React hooks; browser Blob/clipboard",
+      "description": {
+        "txt": "Maintains selected item/collection/tag, expanded rows, search settings, overlay visibility and toast lifetime; reconciles removed collections, exports the loaded snapshot and table layout as JSON, routes attachment-open requests and citation clipboard actions."
+      },
+      "title": "Workspace and action orchestration",
+      "kind": "subsystem",
+      "id": "project.browser.shell"
+    },
+    "project.browser.snapshot": {
+      "metadata": {
+        "sourcePaths": "src/useLibraryApi.ts",
+        "entrypoints": "useLibraryApi",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/useLibraryApi.ts",
+          "title": "src/useLibraryApi.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Fetch; Zod; React state",
+      "description": {
+        "txt": "Requests /api/startup before /api/library, validates response schemas and exposes explicit loading/ready/failed snapshots and reload. No embedded sample dataset replaces a failed live load."
+      },
+      "title": "Live library load state",
+      "kind": "subsystem",
+      "id": "project.browser.snapshot"
+    },
+    "project.browser.navigation": {
+      "metadata": {
+        "sourcePaths": [
+          "src/librarySelectors.ts",
+          "src/libraryViews.ts",
+          "src/components/SidebarCollections.tsx"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/librarySelectors.ts",
+          "title": "src/librarySelectors.ts"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/libraryViews.ts",
+          "title": "src/libraryViews.ts"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/components/SidebarCollections.tsx",
+          "title": "src/components/SidebarCollections.tsx"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Pure selectors; React sidebar",
+      "description": {
+        "txt": "Traverses collection descendants with cycle checks, excludes trash, derives duplicate-title/no-PDF/no-extraction/nonstandard-citekey views and tag counts, and translates UI view IDs to actual collection keys for import."
+      },
+      "title": "Collection, tag and derived views",
+      "kind": "subsystem",
+      "id": "project.browser.navigation"
+    },
+    "project.browser.search": {
+      "metadata": {
+        "sourcePaths": [
+          "src/utils/fuzzy.ts",
+          "src/components/AdvancedSearchModal.tsx"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/utils/fuzzy.ts",
+          "title": "src/utils/fuzzy.ts"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/components/AdvancedSearchModal.tsx",
+          "title": "src/components/AdvancedSearchModal.tsx"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "fzf; citeproc; transliteration",
+      "description": {
+        "txt": "Builds searchable field documents, applies fzf per-token all/any filtering with optional case sensitivity, ranks whole-query palette matches, and derives the local standard citation-key comparison from creator transliteration and year. The advanced-search modal edits field scopes and previews matches."
+      },
+      "title": "Search projections and filters",
+      "kind": "subsystem",
+      "id": "project.browser.search"
+    },
+    "project.browser.table": {
+      "metadata": {
+        "sourcePaths": [
+          "src/columnModel.ts",
+          "src/useLibraryTable.ts",
+          "src/components/LibraryTable.tsx"
+        ],
+        "state": "Visibility/order/sizing persist; sorting and drag state are in memory. Invalid saved layout has an explicit reset flow.",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/columnModel.ts",
+          "title": "src/columnModel.ts"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/useLibraryTable.ts",
+          "title": "src/useLibraryTable.ts"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/components/LibraryTable.tsx",
+          "title": "src/components/LibraryTable.tsx"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "TanStack Table; localStorage",
+      "description": {
+        "txt": "Defines column accessors, a locked title column and versioned validated layout storage; TanStack owns sorting/visibility/order/sizing, while LibraryTable renders expandable attachment/note rows, header drag/reorder/resize and column context menus."
+      },
+      "title": "Table layout, sorting and row presentation",
+      "kind": "subsystem",
+      "id": "project.browser.table"
+    },
+    "project.browser.palette": {
+      "metadata": {
+        "sourcePaths": [
+          "src/components/CommandPaletteHost.tsx",
+          "src/components/CommandPalette.tsx",
+          "src/appCommands.ts"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/components/CommandPaletteHost.tsx",
+          "title": "src/components/CommandPaletteHost.tsx"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/components/CommandPalette.tsx",
+          "title": "src/components/CommandPalette.tsx"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/appCommands.ts",
+          "title": "src/appCommands.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "cmdk; Radix dialog; browser key events",
+      "description": {
+        "txt": "Owns item/command palette open state and exact configured key chords, ranks at most 25 visible item matches and dispatches registered reload/theme/export/citation/column commands. TopBar exposes workspace actions and filter entrypoints."
+      },
+      "title": "Keyboard and command palette",
+      "kind": "subsystem",
+      "id": "project.browser.palette"
+    },
+    "project.browser.inspector": {
+      "metadata": {
+        "sourcePaths": [
+          "src/components/InspectorPanel.tsx",
+          "src/utils/citation.ts",
+          "src/utils/doi.ts"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/components/InspectorPanel.tsx",
+          "title": "src/components/InspectorPanel.tsx"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/utils/citation.ts",
+          "title": "src/utils/citation.ts"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/utils/doi.ts",
+          "title": "src/utils/doi.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Citation.js; CSL; browser clipboard",
+      "description": {
+        "txt": "Displays bibliographic fields, creators, tags, notes and attachments; identifies citation-key conflicts, delegates local file opening and copies BibTeX or APA through shared Zotero-to-CSL mapping and Citation.js. Citation eligibility excludes attachments and missing name-bearing creators."
+      },
+      "title": "Read-only item inspection and citation export",
+      "kind": "subsystem",
+      "id": "project.browser.inspector"
+    },
+    "project.browser.import_ui": {
+      "metadata": {
+        "sourcePaths": "src/components/AddByIdentifierModal.tsx",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/components/AddByIdentifierModal.tsx",
+          "title": "src/components/AddByIdentifierModal.tsx"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "React; Fetch; Radix",
+      "description": {
+        "txt": "Loads resolver metadata on open, lets the user choose a configured accepted-input type, posts identifier/resolver/real collection keys, validates the created-item response and requests a fresh library load."
+      },
+      "title": "Identifier import modal",
+      "kind": "subsystem",
+      "id": "project.browser.import_ui"
+    },
+    "project.browser.preferences": {
+      "metadata": {
+        "sourcePaths": [
+          "src/useThemePreference.ts",
+          "src/clientStorage.ts"
+        ],
+        "state": "Theme and column layout are client preferences, separate from Zotero library data.",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/useThemePreference.ts",
+          "title": "src/useThemePreference.ts"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/clientStorage.ts",
+          "title": "src/clientStorage.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "localStorage; Zod",
+      "description": {
+        "txt": "Validates and persists one of three theme choices and provides the shared versioned localStorage key namespace used by theme and column layout."
+      },
+      "title": "Browser preferences",
+      "kind": "subsystem",
+      "id": "project.browser.preferences"
+    },
+    "project.server.host": {
+      "metadata": {
+        "sourcePaths": [
+          "src/server/main.ts",
+          "src/server/config.ts"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/main.ts",
+          "title": "src/server/main.ts"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/config.ts",
+          "title": "src/server/config.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Node fs/path/child_process; Express",
+      "description": {
+        "txt": "Loads strict configuration, preflights database shape, instantiates API dependencies and listens on the configured port; resolves storage:key or absolute attachment paths, verifies access and calls xdg-open with an argument array."
+      },
+      "title": "Configuration, lifecycle and attachment launcher",
+      "kind": "subsystem",
+      "id": "project.server.host"
+    },
+    "project.server.routes": {
+      "metadata": {
+        "sourcePaths": "src/server/server.ts",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/server.ts",
+          "title": "src/server/server.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Express JSON; Zod",
+      "description": {
+        "txt": "Routes library/startup/resolver metadata requests and import/open mutations; rejects UI-only collection sentinels, validates request/response shapes and distinguishes local resolver failures, upstream Zotero failures and local attachment-launch failures in structured JSON errors."
+      },
+      "title": "HTTP validation and fault boundaries",
+      "kind": "subsystem",
+      "id": "project.server.routes"
+    },
+    "project.server.database": {
+      "metadata": {
+        "sourcePaths": [
+          "src/server/zoteroDatabase.ts",
+          "src/server/zoteroRepository.ts"
+        ],
+        "state": "Authoritative SQLite data remains Zotero-owned; this adapter issues read queries.",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/zoteroDatabase.ts",
+          "title": "src/server/zoteroDatabase.ts"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/zoteroRepository.ts",
+          "title": "src/server/zoteroRepository.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "node:sqlite",
+      "description": {
+        "txt": "Opens configured node:sqlite DatabaseSync per load, delegates validation/projection and closes the handle in finally. The committed configuration uses an immutable SQLite file URI."
+      },
+      "title": "Database snapshot lifetime",
+      "kind": "subsystem",
+      "id": "project.server.database"
+    },
+    "project.server.db_contract": {
+      "metadata": {
+        "sourcePaths": "src/server/zoteroRepository.ts",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/zoteroRepository.ts",
+          "title": "src/server/zoteroRepository.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "SQLite PRAGMA/COUNT/DISTINCT; Zod",
+      "description": {
+        "txt": "Checks required tables/columns/field names, supported top-level types, coherent attachment/note/collection links, exactly one non-feed library and absence of unsupported standalone notes; preserves typed contract errors and distinguishes malformed rows."
+      },
+      "title": "Structural database contract",
+      "kind": "subsystem",
+      "id": "project.server.db_contract"
+    },
+    "project.server.projection": {
+      "metadata": {
+        "sourcePaths": "src/server/zoteroRepository.ts",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/zoteroRepository.ts",
+          "title": "src/server/zoteroRepository.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "SQL; html-to-text; shared schemas",
+      "description": {
+        "txt": "Queries items, creators, tags, collection membership, child/standalone attachments, notes and collections, groups records by item, converts note HTML to compact plain text, preserves optional fields and adds a synthetic My Library view."
+      },
+      "title": "Library SQL and normalized domain projection",
+      "kind": "subsystem",
+      "id": "project.server.projection"
+    },
+    "project.server.resolvers": {
+      "metadata": {
+        "sourcePaths": [
+          "src/server/resolverPlugins.ts",
+          "src/utils/bibtexParser.ts"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/resolverPlugins.ts",
+          "title": "src/server/resolverPlugins.ts"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/utils/bibtexParser.ts",
+          "title": "src/utils/bibtexParser.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Node spawn; stdin/stdout; Zod; bibtex-parse-js",
+      "description": {
+        "txt": "Validates unique plugin/input IDs and regexes, spawns trusted configured command/argv in a configured cwd, writes the identifier on stdin, bounds timeout/stdout/stderr, kills failed children and validates exactly one BibTeX record with title and author/editor before import."
+      },
+      "title": "Resolver manifest and bounded child execution",
+      "kind": "subsystem",
+      "id": "project.server.resolvers"
+    },
+    "project.server.import_bridge": {
+      "metadata": {
+        "sourcePaths": "src/server/resolverPlugins.ts",
+        "state": "Success comes from the write response; the route does not require immediate visibility in a separate SQLite snapshot.",
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/resolverPlugins.ts",
+          "title": "src/server/resolverPlugins.ts"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "HTTP JSON",
+      "description": {
+        "txt": "Posts raw validated BibTeX and collection_keys to the configured import endpoint with operation import_bibtex, validates a single-item completion response and separates HTTP/transport upstream failures from local execution faults."
+      },
+      "title": "Zotero write client",
+      "kind": "subsystem",
+      "id": "project.server.import_bridge"
+    },
+    "project.providers.exports": {
+      "metadata": {
+        "sourcePaths": [
+          "resolver-plugins/doi.mjs",
+          "resolver-plugins/arxiv.mjs"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/resolver-plugins/doi.mjs",
+          "title": "resolver-plugins/doi.mjs"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/resolver-plugins/arxiv.mjs",
+          "title": "resolver-plugins/arxiv.mjs"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Fetch; application/x-bibtex",
+      "description": {
+        "txt": "Normalizes DOI/arXiv identifier or URL input, preserves DOI suffix data, requests DOI content negotiation or arXiv BibTeX export and emits one text entry."
+      },
+      "title": "DOI and arXiv BibTeX exports",
+      "kind": "subsystem",
+      "id": "project.providers.exports"
+    },
+    "project.providers.records": {
+      "metadata": {
+        "sourcePaths": [
+          "resolver-plugins/isbn.mjs",
+          "resolver-plugins/isbn-lib.mjs",
+          "resolver-plugins/zbmath.mjs",
+          "resolver-plugins/zbmath-lib.mjs",
+          "resolver-plugins/utils.mjs"
+        ],
+        "ownership": "Repository-maintained implementation in inspected tree"
+      },
+      "style": {},
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/resolver-plugins/isbn.mjs",
+          "title": "resolver-plugins/isbn.mjs"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/resolver-plugins/isbn-lib.mjs",
+          "title": "resolver-plugins/isbn-lib.mjs"
+        },
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/resolver-plugins/zbmath.mjs",
+          "title": "resolver-plugins/zbmath.mjs"
+        }
+      ],
+      "tags": [
+        "owned"
+      ],
+      "technology": "Fetch JSON; Citation.js BibTeX",
+      "description": {
+        "txt": "Reads Open Library ISBN JSON or an exactly-one zbMATH journal-article result, validates required bibliographic fields, constructs CSL records and serializes with Citation.js; shared stdin/name helpers reject invalid record input."
+      },
+      "title": "Open Library and zbMATH records",
+      "kind": "subsystem",
+      "id": "project.providers.records"
+    }
+  },
+  "relations": {
+    "1w09lz3": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/App.tsx",
+          "title": "src/App.tsx:useLibraryApi"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/App.tsx:useLibraryApi"
+      },
+      "source": {
+        "model": "project.browser.shell"
+      },
+      "target": {
+        "model": "project.browser.snapshot"
+      },
+      "id": "1w09lz3",
+      "title": "Loads and reloads live snapshots"
+    },
+    "12mty0z": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/useLibraryApi.ts",
+          "title": "src/useLibraryApi.ts:reloadLibrary"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/useLibraryApi.ts:reloadLibrary"
+      },
+      "technology": "HTTP JSON",
+      "source": {
+        "model": "project.browser.snapshot"
+      },
+      "target": {
+        "model": "project.server.routes"
+      },
+      "id": "12mty0z",
+      "title": "Checks startup then fetches library"
+    },
+    "wmcs57": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/App.tsx",
+          "title": "src/App.tsx:selectVisibleLibraryItems"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/App.tsx:selectVisibleLibraryItems"
+      },
+      "source": {
+        "model": "project.browser.shell"
+      },
+      "target": {
+        "model": "project.browser.navigation"
+      },
+      "id": "wmcs57",
+      "title": "Derives selected collection/tag view"
+    },
+    "lge33e": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/librarySelectors.ts",
+          "title": "src/librarySelectors.ts:selectVisibleLibraryItems"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/librarySelectors.ts:selectVisibleLibraryItems"
+      },
+      "source": {
+        "model": "project.browser.navigation"
+      },
+      "target": {
+        "model": "project.browser.search"
+      },
+      "id": "lge33e",
+      "title": "Filters selected items by search settings"
+    },
+    "1vlnv9d": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/App.tsx",
+          "title": "src/App.tsx:useLibraryTableState"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/App.tsx:useLibraryTableState"
+      },
+      "source": {
+        "model": "project.browser.shell"
+      },
+      "target": {
+        "model": "project.browser.table"
+      },
+      "id": "1vlnv9d",
+      "title": "Passes filtered items to headless table"
+    },
+    "15c16b8": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/columnModel.ts",
+          "title": "src/columnModel.ts:sortableValue"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/columnModel.ts:sortableValue"
+      },
+      "source": {
+        "model": "project.browser.table"
+      },
+      "target": {
+        "model": "project.browser.navigation"
+      },
+      "id": "15c16b8",
+      "title": "Uses canonical sorting projection"
+    },
+    "2w6gvf": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/components/CommandPalette.tsx",
+          "title": "src/components/CommandPalette.tsx:rankZoteroSearchDocumentsForPalette"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/components/CommandPalette.tsx:rankZoteroSearchDocumentsForPalette"
+      },
+      "source": {
+        "model": "project.browser.palette"
+      },
+      "target": {
+        "model": "project.browser.search"
+      },
+      "id": "2w6gvf",
+      "title": "Ranks item palette documents"
+    },
+    "1n2r862": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/App.tsx",
+          "title": "src/App.tsx:createAppCommands"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/App.tsx:createAppCommands"
+      },
+      "source": {
+        "model": "project.browser.palette"
+      },
+      "target": {
+        "model": "project.browser.shell"
+      },
+      "id": "1n2r862",
+      "title": "Invokes supplied workspace actions"
+    },
+    "1vuu5kc": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/App.tsx",
+          "title": "src/App.tsx:useThemePreference"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/App.tsx:useThemePreference"
+      },
+      "source": {
+        "model": "project.browser.shell"
+      },
+      "target": {
+        "model": "project.browser.preferences"
+      },
+      "id": "1vuu5kc",
+      "title": "Reads and changes persisted theme"
+    },
+    "15k0w3y": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/App.tsx",
+          "title": "src/App.tsx:InspectorPanel and copyCitationFormatted"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/App.tsx:InspectorPanel and copyCitationFormatted"
+      },
+      "source": {
+        "model": "project.browser.shell"
+      },
+      "target": {
+        "model": "project.browser.inspector"
+      },
+      "id": "15k0w3y",
+      "title": "Passes selection and attachment/citation actions"
+    },
+    "ou2n35": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/components/AddByIdentifierModal.tsx",
+          "title": "src/components/AddByIdentifierModal.tsx:handleResolve"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/components/AddByIdentifierModal.tsx:handleResolve"
+      },
+      "technology": "HTTP JSON",
+      "source": {
+        "model": "project.browser.import_ui"
+      },
+      "target": {
+        "model": "project.server.routes"
+      },
+      "id": "ou2n35",
+      "title": "Posts configured resolver and identifier"
+    },
+    "m34up5": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/App.tsx",
+          "title": "src/App.tsx:selectModalImportCollections"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/App.tsx:selectModalImportCollections"
+      },
+      "source": {
+        "model": "project.browser.navigation"
+      },
+      "target": {
+        "model": "project.browser.import_ui"
+      },
+      "id": "m34up5",
+      "title": "Converts selected collection ID to Zotero key"
+    },
+    "snm0mb": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/App.tsx",
+          "title": "src/App.tsx:openAttachment"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/App.tsx:openAttachment"
+      },
+      "technology": "POST HTTP",
+      "source": {
+        "model": "project.browser.shell"
+      },
+      "target": {
+        "model": "project.server.routes"
+      },
+      "id": "snm0mb",
+      "title": "Requests opening attachment by key"
+    },
+    "kltlbp": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/main.ts",
+          "title": "src/server/main.ts:createApp"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/server/main.ts:createApp"
+      },
+      "source": {
+        "model": "project.server.host"
+      },
+      "target": {
+        "model": "project.server.routes"
+      },
+      "id": "kltlbp",
+      "title": "Injects configured data/import/open adapters"
+    },
+    "1y30af3": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/server.ts",
+          "title": "src/server/server.ts:createApp"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/server/server.ts:createApp"
+      },
+      "source": {
+        "model": "project.server.routes"
+      },
+      "target": {
+        "model": "project.server.database"
+      },
+      "id": "1y30af3",
+      "title": "Loads validated library for display/open lookup"
+    },
+    "ugeg8v": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/zoteroDatabase.ts",
+          "title": "src/server/zoteroDatabase.ts:loadValidatedLibrary"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/server/zoteroDatabase.ts:loadValidatedLibrary"
+      },
+      "source": {
+        "model": "project.server.database"
+      },
+      "target": {
+        "model": "project.server.db_contract"
+      },
+      "id": "ugeg8v",
+      "title": "Validates before producing a payload"
+    },
+    "1f42fot": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/zoteroRepository.ts",
+          "title": "src/server/zoteroRepository.ts:loadValidatedLibrary"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/server/zoteroRepository.ts:loadValidatedLibrary"
+      },
+      "source": {
+        "model": "project.server.db_contract"
+      },
+      "target": {
+        "model": "project.server.projection"
+      },
+      "id": "1f42fot",
+      "title": "Runs one full query pipeline after checks"
+    },
+    "24mvpq": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/zoteroRepository.ts",
+          "title": "src/server/zoteroRepository.ts:queryLibrary"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/server/zoteroRepository.ts:queryLibrary"
+      },
+      "technology": "SQLite SELECT",
+      "source": {
+        "model": "project.server.projection"
+      },
+      "target": {
+        "model": "zotero"
+      },
+      "id": "24mvpq",
+      "title": "Reads library tables and relationships"
+    },
+    "1vsyqqu": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/server.ts",
+          "title": "src/server/server.ts:resolveSourceToZotero"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/server/server.ts:resolveSourceToZotero"
+      },
+      "source": {
+        "model": "project.server.routes"
+      },
+      "target": {
+        "model": "project.server.resolvers"
+      },
+      "id": "1vsyqqu",
+      "title": "Selects accepted plugin and runs resolver"
+    },
+    "11q6w3x": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/resolver-plugins.json",
+          "title": "resolver-plugins.json"
+        }
+      ],
+      "metadata": {
+        "evidence": [
+          "resolver-plugins.json",
+          "src/server/resolverPlugins.ts:runResolverPlugin"
+        ]
+      },
+      "technology": "stdin/stdout",
+      "source": {
+        "model": "project.server.resolvers"
+      },
+      "target": {
+        "model": "project.providers.exports"
+      },
+      "id": "11q6w3x",
+      "title": "Spawns configured DOI/arXiv command"
+    },
+    "1tnhe6b": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/resolver-plugins.json",
+          "title": "resolver-plugins.json"
+        }
+      ],
+      "metadata": {
+        "evidence": [
+          "resolver-plugins.json",
+          "src/server/resolverPlugins.ts:runResolverPlugin"
+        ]
+      },
+      "technology": "stdin/stdout",
+      "source": {
+        "model": "project.server.resolvers"
+      },
+      "target": {
+        "model": "project.providers.records"
+      },
+      "id": "1tnhe6b",
+      "title": "Spawns configured ISBN/zbMATH command"
+    },
+    "3f5dy8": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/resolver-plugins/doi.mjs",
+          "title": "resolver-plugins/doi.mjs"
+        }
+      ],
+      "metadata": {
+        "evidence": [
+          "resolver-plugins/doi.mjs",
+          "resolver-plugins/arxiv.mjs"
+        ]
+      },
+      "technology": "HTTPS",
+      "source": {
+        "model": "project.providers.exports"
+      },
+      "target": {
+        "model": "services"
+      },
+      "id": "3f5dy8",
+      "title": "Requests upstream BibTeX"
+    },
+    "fpka6i": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/resolver-plugins/isbn.mjs",
+          "title": "resolver-plugins/isbn.mjs"
+        }
+      ],
+      "metadata": {
+        "evidence": [
+          "resolver-plugins/isbn.mjs",
+          "resolver-plugins/zbmath.mjs"
+        ]
+      },
+      "technology": "HTTPS",
+      "source": {
+        "model": "project.providers.records"
+      },
+      "target": {
+        "model": "services"
+      },
+      "id": "fpka6i",
+      "title": "Requests bibliographic JSON records"
+    },
+    "16g5xx0": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/resolverPlugins.ts",
+          "title": "src/server/resolverPlugins.ts:resolveSourceToZotero"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/server/resolverPlugins.ts:resolveSourceToZotero"
+      },
+      "source": {
+        "model": "project.server.resolvers"
+      },
+      "target": {
+        "model": "project.server.import_bridge"
+      },
+      "id": "16g5xx0",
+      "title": "Passes validated raw BibTeX"
+    },
+    "rh3bvr": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/resolverPlugins.ts",
+          "title": "src/server/resolverPlugins.ts:importBibTeXToZotero"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/server/resolverPlugins.ts:importBibTeXToZotero"
+      },
+      "technology": "HTTP JSON",
+      "source": {
+        "model": "project.server.import_bridge"
+      },
+      "target": {
+        "model": "zotero"
+      },
+      "id": "rh3bvr",
+      "title": "Delegates single-record import"
+    },
+    "1rcbyu0": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/server.ts",
+          "title": "src/server/server.ts:openAttachmentFile"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/server/server.ts:openAttachmentFile"
+      },
+      "source": {
+        "model": "project.server.routes"
+      },
+      "target": {
+        "model": "project.server.host"
+      },
+      "id": "1rcbyu0",
+      "title": "Calls configured local attachment opener"
+    },
+    "br4ew": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/main.ts",
+          "title": "src/server/main.ts:openAttachmentFile"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/server/main.ts:openAttachmentFile"
+      },
+      "technology": "execFile argv",
+      "source": {
+        "model": "project.server.host"
+      },
+      "target": {
+        "model": "desktop"
+      },
+      "id": "br4ew",
+      "title": "Launches resolved existing attachment path"
+    },
+    "lvkd84": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/useLibraryApi.ts",
+          "title": "src/useLibraryApi.ts"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/useLibraryApi.ts"
+      },
+      "source": {
+        "model": "project.browser.snapshot"
+      },
+      "target": {
+        "model": "project.contracts"
+      },
+      "id": "lvkd84",
+      "title": "Validates wire library and startup payloads"
+    },
+    "j9bq0o": {
+      "links": [
+        {
+          "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/server.ts",
+          "title": "src/server/server.ts"
+        }
+      ],
+      "metadata": {
+        "evidence": "src/server/server.ts"
+      },
+      "source": {
+        "model": "project.server.routes"
+      },
+      "target": {
+        "model": "project.contracts"
+      },
+      "id": "j9bq0o",
+      "title": "Validates outgoing payloads and errors"
+    }
+  },
+  "globals": {
+    "predicates": {},
+    "dynamicPredicates": {},
+    "styles": {}
+  },
+  "views": {
+    "index": {
+      "_type": "element",
+      "tags": null,
+      "links": null,
+      "_stage": "computed",
+      "sourcePath": "model.c4",
+      "description": null,
+      "title": "Repository and external boundaries",
+      "id": "index",
+      "autoLayout": {
+        "direction": "TB"
+      },
+      "edges": [
+        {
+          "id": "1g3c3c6",
+          "parent": null,
+          "source": "project",
+          "target": "zotero",
+          "label": "[...]",
+          "relations": [
+            "24mvpq",
+            "rh3bvr"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1son6q9",
+          "parent": null,
+          "source": "project",
+          "target": "services",
+          "label": "[...]",
+          "relations": [
+            "3f5dy8",
+            "fpka6i"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal",
+          "technology": "HTTPS"
+        },
+        {
+          "id": "1ya3gel",
+          "parent": null,
+          "source": "project",
+          "target": "desktop",
+          "label": "Launches resolved existing attachment path",
+          "relations": [
+            "br4ew"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal",
+          "technology": "execFile argv"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "project",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "1g3c3c6",
+            "1son6q9",
+            "1ya3gel"
+          ],
+          "title": "Zotero GUI",
+          "modelRef": "project",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "A React library browser backed by an Express adapter to a local Zotero SQLite database. The application reads and validates library snapshots, supports collection/tag/diagnostic views, fuzzy search, citations and attachment launching, and imports identifiers through command-based resolvers and Zotero's external write endpoint."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "src/main.tsx",
+              "src/App.tsx",
+              "src/server/main.ts",
+              "src/server/server.ts"
+            ],
+            "ownership": "Repository-owned application and adapters. React, TanStack Table, Radix, Citation.js, fzf and Zod are external libraries. Zotero owns the authoritative library and import semantics. Resolver implementations are tracked application code, while provider records are external data.",
+            "sourceRevision": "63e50926d15007d2faa42297fda16d3248188dea"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/main.tsx",
+              "title": "src/main.tsx"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/App.tsx",
+              "title": "src/App.tsx"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/main.ts",
+              "title": "src/server/main.ts"
+            }
+          ],
+          "technology": "React; TypeScript; Express; node:sqlite; resolver subprocesses",
+          "kind": "repository",
+          "navigateTo": "subsystems"
+        },
+        {
+          "id": "zotero",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1g3c3c6"
+          ],
+          "outEdges": [],
+          "title": "Zotero library and write add-on",
+          "modelRef": "zotero",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Owns SQLite schema/storage, authoritative import operations, translator field mapping and version availability."
+          },
+          "tags": [
+            "external"
+          ],
+          "metadata": {
+            "ownership": "External dependency; implementation is outside this repository"
+          },
+          "technology": "SQLite file; HTTP /version and /write",
+          "kind": "externalService"
+        },
+        {
+          "id": "services",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1son6q9"
+          ],
+          "outEdges": [],
+          "title": "Bibliographic providers",
+          "modelRef": "services",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "DOI negotiation, arXiv BibTeX, Open Library Books API and zbMATH document search."
+          },
+          "tags": [
+            "external"
+          ],
+          "metadata": {
+            "ownership": "External dependency; implementation is outside this repository"
+          },
+          "technology": "HTTPS",
+          "kind": "externalService"
+        },
+        {
+          "id": "desktop",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1ya3gel"
+          ],
+          "outEdges": [],
+          "title": "Desktop file opener",
+          "modelRef": "desktop",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Opens an existing configured Zotero attachment with the desktop file association."
+          },
+          "tags": [
+            "external"
+          ],
+          "metadata": {
+            "ownership": "External dependency; implementation is outside this repository"
+          },
+          "technology": "xdg-open child process",
+          "kind": "externalProcess"
+        }
+      ],
+      "hash": "SRjdyr2tGavRG-dX5PmbWKpQEcBlpR89N9gM1Iyu_7Q"
+    },
+    "subsystems": {
+      "_type": "element",
+      "tags": null,
+      "links": null,
+      "viewOf": "project",
+      "_stage": "computed",
+      "sourcePath": "model.c4",
+      "description": null,
+      "title": "Major subsystems",
+      "id": "subsystems",
+      "autoLayout": {
+        "direction": "TB"
+      },
+      "edges": [
+        {
+          "id": "4jkl1j",
+          "parent": null,
+          "source": "project.browser",
+          "target": "project.contracts",
+          "label": "Validates wire library and startup payloads",
+          "relations": [
+            "lvkd84"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1jg2j6r",
+          "parent": null,
+          "source": "project.browser",
+          "target": "project.server",
+          "label": "[...]",
+          "relations": [
+            "12mty0z",
+            "ou2n35",
+            "snm0mb"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1hau172",
+          "parent": null,
+          "source": "project.server",
+          "target": "project.contracts",
+          "label": "Validates outgoing payloads and errors",
+          "relations": [
+            "j9bq0o"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1xtqie5",
+          "parent": null,
+          "source": "project.server",
+          "target": "project.providers",
+          "label": "[...]",
+          "relations": [
+            "11q6w3x",
+            "1tnhe6b"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal",
+          "technology": "stdin/stdout"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "project.engineering",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [],
+          "title": "Build, tests and explicit live diagnostics",
+          "modelRef": "project.engineering",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Vite/React/Tailwind build and proxy configuration, TypeScript/Vitest/Playwright tooling, fixture API and resolver tests, plus opt-in diagnostics that inspect the configured database/providers or create a diagnostic item through Zotero."
+          },
+          "tags": [
+            "test",
+            "build"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "package.json",
+              "vite.config.ts",
+              "src/server/liveDiagnostics.ts"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/package.json",
+              "title": "package.json"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/vite.config.ts",
+              "title": "vite.config.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/liveDiagnostics.ts",
+              "title": "src/server/liveDiagnostics.ts"
+            }
+          ],
+          "technology": "Vite; Vitest; Playwright; Node",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.browser",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "4jkl1j",
+            "1jg2j6r"
+          ],
+          "title": "Browser application",
+          "modelRef": "project.browser",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Composes the live-library workspace and browser-only feature state."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "src/App.tsx",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/App.tsx",
+              "title": "src/App.tsx"
+            }
+          ],
+          "technology": "React",
+          "kind": "application",
+          "navigateTo": "browserflow"
+        },
+        {
+          "id": "project.server",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1jg2j6r"
+          ],
+          "outEdges": [
+            "1hau172",
+            "1xtqie5"
+          ],
+          "title": "Local HTTP and data adapters",
+          "modelRef": "project.server",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Provides the browser API, database snapshot projection, resolver execution and attachment launcher."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "src/server/main.ts",
+              "src/server/server.ts"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/main.ts",
+              "title": "src/server/main.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/server.ts",
+              "title": "src/server/server.ts"
+            }
+          ],
+          "technology": "Express; Node",
+          "kind": "application",
+          "navigateTo": "dataflow"
+        },
+        {
+          "id": "project.contracts",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "4jkl1j",
+            "1hau172"
+          ],
+          "outEdges": [],
+          "title": "Shared domain and wire schemas",
+          "modelRef": "project.contracts",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Defines item/creator/attachment/collection types, distinguishes real collections with Zotero keys from synthetic root views, validates library/API/resolver payloads and supplies shared invariant helpers."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "src/schemas.ts",
+              "src/types.ts"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/schemas.ts",
+              "title": "src/schemas.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/types.ts",
+              "title": "src/types.ts"
+            }
+          ],
+          "technology": "TypeScript; Zod",
+          "kind": "library"
+        },
+        {
+          "id": "project.providers",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1xtqie5"
+          ],
+          "outEdges": [],
+          "title": "Repository-owned identifier resolver programs",
+          "modelRef": "project.providers",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Standalone stdin-to-BibTeX programs implement provider-specific normalization and record extraction."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "resolver-plugins/doi.mjs",
+              "resolver-plugins/isbn.mjs"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/resolver-plugins/doi.mjs",
+              "title": "resolver-plugins/doi.mjs"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/resolver-plugins/isbn.mjs",
+              "title": "resolver-plugins/isbn.mjs"
+            }
+          ],
+          "technology": "Node ESM",
+          "kind": "library"
+        }
+      ],
+      "hash": "pdaoOUOJNQDvHNNvsTM2lzpkvuxdN_4GayeVDYHL6FM"
+    },
+    "browserflow": {
+      "_type": "element",
+      "tags": null,
+      "links": null,
+      "viewOf": "project.browser",
+      "_stage": "computed",
+      "sourcePath": "model.c4",
+      "description": null,
+      "title": "Browser feature state and projections",
+      "id": "browserflow",
+      "autoLayout": {
+        "direction": "TB"
+      },
+      "edges": [
+        {
+          "id": "1b5xigo",
+          "parent": null,
+          "source": "project.browser.shell",
+          "target": "project.browser.snapshot",
+          "label": "Loads and reloads live snapshots",
+          "relations": [
+            "1w09lz3"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "y1eda",
+          "parent": null,
+          "source": "project.browser.shell",
+          "target": "project.browser.navigation",
+          "label": "Derives selected collection/tag view",
+          "relations": [
+            "wmcs57"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "v169xq",
+          "parent": null,
+          "source": "project.browser.navigation",
+          "target": "project.browser.search",
+          "label": "Filters selected items by search settings",
+          "relations": [
+            "lge33e"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1mncaga",
+          "parent": null,
+          "source": "project.browser.shell",
+          "target": "project.browser.table",
+          "label": "Passes filtered items to headless table",
+          "relations": [
+            "1vlnv9d"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1xoz74u",
+          "parent": null,
+          "source": "project.browser.table",
+          "target": "project.browser.navigation",
+          "label": "Uses canonical sorting projection",
+          "relations": [
+            "15c16b8"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1ilm4ll",
+          "parent": null,
+          "source": "project.browser.palette",
+          "target": "project.browser.shell",
+          "label": "Invokes supplied workspace actions",
+          "relations": [
+            "1n2r862"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "psh14p",
+          "parent": null,
+          "source": "project.browser.palette",
+          "target": "project.browser.search",
+          "label": "Ranks item palette documents",
+          "relations": [
+            "2w6gvf"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "14cr527",
+          "parent": null,
+          "source": "project.browser.shell",
+          "target": "project.browser.inspector",
+          "label": "Passes selection and attachment/citation actions",
+          "relations": [
+            "15k0w3y"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1l8gfku",
+          "parent": null,
+          "source": "project.browser.navigation",
+          "target": "project.browser.import_ui",
+          "label": "Converts selected collection ID to Zotero key",
+          "relations": [
+            "m34up5"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1cef6d8",
+          "parent": null,
+          "source": "project.browser.shell",
+          "target": "project.browser.preferences",
+          "label": "Reads and changes persisted theme",
+          "relations": [
+            "1vuu5kc"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "project.browser.palette",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "1ilm4ll",
+            "psh14p"
+          ],
+          "title": "Keyboard and command palette",
+          "modelRef": "project.browser.palette",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Owns item/command palette open state and exact configured key chords, ranks at most 25 visible item matches and dispatches registered reload/theme/export/citation/column commands. TopBar exposes workspace actions and filter entrypoints."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "src/components/CommandPaletteHost.tsx",
+              "src/components/CommandPalette.tsx",
+              "src/appCommands.ts"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/components/CommandPaletteHost.tsx",
+              "title": "src/components/CommandPaletteHost.tsx"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/components/CommandPalette.tsx",
+              "title": "src/components/CommandPalette.tsx"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/appCommands.ts",
+              "title": "src/appCommands.ts"
+            }
+          ],
+          "technology": "cmdk; Radix dialog; browser key events",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.browser.shell",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1ilm4ll"
+          ],
+          "outEdges": [
+            "1b5xigo",
+            "y1eda",
+            "1mncaga",
+            "14cr527",
+            "1cef6d8"
+          ],
+          "title": "Workspace and action orchestration",
+          "modelRef": "project.browser.shell",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Maintains selected item/collection/tag, expanded rows, search settings, overlay visibility and toast lifetime; reconciles removed collections, exports the loaded snapshot and table layout as JSON, routes attachment-open requests and citation clipboard actions."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "src/App.tsx",
+              "src/main.tsx",
+              "src/ErrorBoundary.tsx"
+            ],
+            "state": "Selections, search, expansion and toast state are in-memory React state; export creates a browser download.",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/App.tsx",
+              "title": "src/App.tsx"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/main.tsx",
+              "title": "src/main.tsx"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/ErrorBoundary.tsx",
+              "title": "src/ErrorBoundary.tsx"
+            }
+          ],
+          "technology": "React hooks; browser Blob/clipboard",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.browser.snapshot",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1b5xigo"
+          ],
+          "outEdges": [],
+          "title": "Live library load state",
+          "modelRef": "project.browser.snapshot",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Requests /api/startup before /api/library, validates response schemas and exposes explicit loading/ready/failed snapshots and reload. No embedded sample dataset replaces a failed live load."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "src/useLibraryApi.ts",
+            "entrypoints": "useLibraryApi",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/useLibraryApi.ts",
+              "title": "src/useLibraryApi.ts"
+            }
+          ],
+          "technology": "Fetch; Zod; React state",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.browser.table",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1mncaga"
+          ],
+          "outEdges": [
+            "1xoz74u"
+          ],
+          "title": "Table layout, sorting and row presentation",
+          "modelRef": "project.browser.table",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Defines column accessors, a locked title column and versioned validated layout storage; TanStack owns sorting/visibility/order/sizing, while LibraryTable renders expandable attachment/note rows, header drag/reorder/resize and column context menus."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "src/columnModel.ts",
+              "src/useLibraryTable.ts",
+              "src/components/LibraryTable.tsx"
+            ],
+            "state": "Visibility/order/sizing persist; sorting and drag state are in memory. Invalid saved layout has an explicit reset flow.",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/columnModel.ts",
+              "title": "src/columnModel.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/useLibraryTable.ts",
+              "title": "src/useLibraryTable.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/components/LibraryTable.tsx",
+              "title": "src/components/LibraryTable.tsx"
+            }
+          ],
+          "technology": "TanStack Table; localStorage",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.browser.inspector",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "14cr527"
+          ],
+          "outEdges": [],
+          "title": "Read-only item inspection and citation export",
+          "modelRef": "project.browser.inspector",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Displays bibliographic fields, creators, tags, notes and attachments; identifies citation-key conflicts, delegates local file opening and copies BibTeX or APA through shared Zotero-to-CSL mapping and Citation.js. Citation eligibility excludes attachments and missing name-bearing creators."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "src/components/InspectorPanel.tsx",
+              "src/utils/citation.ts",
+              "src/utils/doi.ts"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/components/InspectorPanel.tsx",
+              "title": "src/components/InspectorPanel.tsx"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/utils/citation.ts",
+              "title": "src/utils/citation.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/utils/doi.ts",
+              "title": "src/utils/doi.ts"
+            }
+          ],
+          "technology": "Citation.js; CSL; browser clipboard",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.browser.preferences",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1cef6d8"
+          ],
+          "outEdges": [],
+          "title": "Browser preferences",
+          "modelRef": "project.browser.preferences",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Validates and persists one of three theme choices and provides the shared versioned localStorage key namespace used by theme and column layout."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "src/useThemePreference.ts",
+              "src/clientStorage.ts"
+            ],
+            "state": "Theme and column layout are client preferences, separate from Zotero library data.",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/useThemePreference.ts",
+              "title": "src/useThemePreference.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/clientStorage.ts",
+              "title": "src/clientStorage.ts"
+            }
+          ],
+          "technology": "localStorage; Zod",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.browser.navigation",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "y1eda",
+            "1xoz74u"
+          ],
+          "outEdges": [
+            "v169xq",
+            "1l8gfku"
+          ],
+          "title": "Collection, tag and derived views",
+          "modelRef": "project.browser.navigation",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Traverses collection descendants with cycle checks, excludes trash, derives duplicate-title/no-PDF/no-extraction/nonstandard-citekey views and tag counts, and translates UI view IDs to actual collection keys for import."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "src/librarySelectors.ts",
+              "src/libraryViews.ts",
+              "src/components/SidebarCollections.tsx"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/librarySelectors.ts",
+              "title": "src/librarySelectors.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/libraryViews.ts",
+              "title": "src/libraryViews.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/components/SidebarCollections.tsx",
+              "title": "src/components/SidebarCollections.tsx"
+            }
+          ],
+          "technology": "Pure selectors; React sidebar",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.browser.search",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "v169xq",
+            "psh14p"
+          ],
+          "outEdges": [],
+          "title": "Search projections and filters",
+          "modelRef": "project.browser.search",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Builds searchable field documents, applies fzf per-token all/any filtering with optional case sensitivity, ranks whole-query palette matches, and derives the local standard citation-key comparison from creator transliteration and year. The advanced-search modal edits field scopes and previews matches."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "src/utils/fuzzy.ts",
+              "src/components/AdvancedSearchModal.tsx"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/utils/fuzzy.ts",
+              "title": "src/utils/fuzzy.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/components/AdvancedSearchModal.tsx",
+              "title": "src/components/AdvancedSearchModal.tsx"
+            }
+          ],
+          "technology": "fzf; citeproc; transliteration",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.browser.import_ui",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1l8gfku"
+          ],
+          "outEdges": [],
+          "title": "Identifier import modal",
+          "modelRef": "project.browser.import_ui",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Loads resolver metadata on open, lets the user choose a configured accepted-input type, posts identifier/resolver/real collection keys, validates the created-item response and requests a fresh library load."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "src/components/AddByIdentifierModal.tsx",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/components/AddByIdentifierModal.tsx",
+              "title": "src/components/AddByIdentifierModal.tsx"
+            }
+          ],
+          "technology": "React; Fetch; Radix",
+          "kind": "subsystem"
+        }
+      ],
+      "hash": "YPjiXYEO1IoJdZ25QVnfp6ygUK_exrO-C2IfEE7s-vM"
+    },
+    "dataflow": {
+      "_type": "element",
+      "tags": null,
+      "links": null,
+      "viewOf": "project.server",
+      "_stage": "computed",
+      "sourcePath": "model.c4",
+      "description": null,
+      "title": "Database contract and read projection",
+      "id": "dataflow",
+      "autoLayout": {
+        "direction": "TB"
+      },
+      "edges": [
+        {
+          "id": "z8pwrk",
+          "parent": null,
+          "source": "project.server.host",
+          "target": "project.server.routes",
+          "label": "Injects configured data/import/open adapters",
+          "relations": [
+            "kltlbp"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1xz6skg",
+          "parent": null,
+          "source": "project.server.routes",
+          "target": "project.server.host",
+          "label": "Calls configured local attachment opener",
+          "relations": [
+            "1rcbyu0"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "19xc15x",
+          "parent": null,
+          "source": "project.server.routes",
+          "target": "project.server.database",
+          "label": "Loads validated library for display/open lookup",
+          "relations": [
+            "1y30af3"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "dv1e6c",
+          "parent": null,
+          "source": "project.server.database",
+          "target": "project.server.db_contract",
+          "label": "Validates before producing a payload",
+          "relations": [
+            "ugeg8v"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1bx27r0",
+          "parent": null,
+          "source": "project.server.db_contract",
+          "target": "project.server.projection",
+          "label": "Runs one full query pipeline after checks",
+          "relations": [
+            "1f42fot"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "j2z9q6",
+          "parent": null,
+          "source": "project.server.projection",
+          "target": "zotero",
+          "label": "Reads library tables and relationships",
+          "relations": [
+            "24mvpq"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal",
+          "technology": "SQLite SELECT"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "project.server.host",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1xz6skg"
+          ],
+          "outEdges": [
+            "z8pwrk"
+          ],
+          "title": "Configuration, lifecycle and attachment launcher",
+          "modelRef": "project.server.host",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Loads strict configuration, preflights database shape, instantiates API dependencies and listens on the configured port; resolves storage:key or absolute attachment paths, verifies access and calls xdg-open with an argument array."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "src/server/main.ts",
+              "src/server/config.ts"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/main.ts",
+              "title": "src/server/main.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/config.ts",
+              "title": "src/server/config.ts"
+            }
+          ],
+          "technology": "Node fs/path/child_process; Express",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.server.routes",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "z8pwrk"
+          ],
+          "outEdges": [
+            "1xz6skg",
+            "19xc15x"
+          ],
+          "title": "HTTP validation and fault boundaries",
+          "modelRef": "project.server.routes",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Routes library/startup/resolver metadata requests and import/open mutations; rejects UI-only collection sentinels, validates request/response shapes and distinguishes local resolver failures, upstream Zotero failures and local attachment-launch failures in structured JSON errors."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "src/server/server.ts",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/server.ts",
+              "title": "src/server/server.ts"
+            }
+          ],
+          "technology": "Express JSON; Zod",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.server.database",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "19xc15x"
+          ],
+          "outEdges": [
+            "dv1e6c"
+          ],
+          "title": "Database snapshot lifetime",
+          "modelRef": "project.server.database",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Opens configured node:sqlite DatabaseSync per load, delegates validation/projection and closes the handle in finally. The committed configuration uses an immutable SQLite file URI."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "src/server/zoteroDatabase.ts",
+              "src/server/zoteroRepository.ts"
+            ],
+            "state": "Authoritative SQLite data remains Zotero-owned; this adapter issues read queries.",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/zoteroDatabase.ts",
+              "title": "src/server/zoteroDatabase.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/zoteroRepository.ts",
+              "title": "src/server/zoteroRepository.ts"
+            }
+          ],
+          "technology": "node:sqlite",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.server.db_contract",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "dv1e6c"
+          ],
+          "outEdges": [
+            "1bx27r0"
+          ],
+          "title": "Structural database contract",
+          "modelRef": "project.server.db_contract",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Checks required tables/columns/field names, supported top-level types, coherent attachment/note/collection links, exactly one non-feed library and absence of unsupported standalone notes; preserves typed contract errors and distinguishes malformed rows."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "src/server/zoteroRepository.ts",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/zoteroRepository.ts",
+              "title": "src/server/zoteroRepository.ts"
+            }
+          ],
+          "technology": "SQLite PRAGMA/COUNT/DISTINCT; Zod",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.server.projection",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1bx27r0"
+          ],
+          "outEdges": [
+            "j2z9q6"
+          ],
+          "title": "Library SQL and normalized domain projection",
+          "modelRef": "project.server.projection",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Queries items, creators, tags, collection membership, child/standalone attachments, notes and collections, groups records by item, converts note HTML to compact plain text, preserves optional fields and adds a synthetic My Library view."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "src/server/zoteroRepository.ts",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/zoteroRepository.ts",
+              "title": "src/server/zoteroRepository.ts"
+            }
+          ],
+          "technology": "SQL; html-to-text; shared schemas",
+          "kind": "subsystem"
+        },
+        {
+          "id": "zotero",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "j2z9q6"
+          ],
+          "outEdges": [],
+          "title": "Zotero library and write add-on",
+          "modelRef": "zotero",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Owns SQLite schema/storage, authoritative import operations, translator field mapping and version availability."
+          },
+          "tags": [
+            "external"
+          ],
+          "metadata": {
+            "ownership": "External dependency; implementation is outside this repository"
+          },
+          "technology": "SQLite file; HTTP /version and /write",
+          "kind": "externalService"
+        }
+      ],
+      "hash": "eZ5CVFc5ukMRRUhCQI1CtA1xCE5dx-krUKv96m6refs"
+    },
+    "importflow": {
+      "_type": "element",
+      "tags": null,
+      "links": null,
+      "_stage": "computed",
+      "sourcePath": "model.c4",
+      "description": null,
+      "title": "Resolver process and write boundary",
+      "id": "importflow",
+      "autoLayout": {
+        "direction": "TB"
+      },
+      "edges": [
+        {
+          "id": "8klepj",
+          "parent": "project",
+          "source": "project.browser.import_ui",
+          "target": "project.server.routes",
+          "label": "Posts configured resolver and identifier",
+          "relations": [
+            "ou2n35"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal",
+          "technology": "HTTP JSON"
+        },
+        {
+          "id": "16xrbud",
+          "parent": "project.server",
+          "source": "project.server.routes",
+          "target": "project.server.resolvers",
+          "label": "Selects accepted plugin and runs resolver",
+          "relations": [
+            "1vsyqqu"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "1x4k3lr",
+          "parent": "project",
+          "source": "project.server.resolvers",
+          "target": "project.providers.exports",
+          "label": "Spawns configured DOI/arXiv command",
+          "relations": [
+            "11q6w3x"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal",
+          "technology": "stdin/stdout"
+        },
+        {
+          "id": "15zutee",
+          "parent": "project",
+          "source": "project.server.resolvers",
+          "target": "project.providers.records",
+          "label": "Spawns configured ISBN/zbMATH command",
+          "relations": [
+            "1tnhe6b"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal",
+          "technology": "stdin/stdout"
+        },
+        {
+          "id": "dzmhqa",
+          "parent": "project.server",
+          "source": "project.server.resolvers",
+          "target": "project.server.import_bridge",
+          "label": "Passes validated raw BibTeX",
+          "relations": [
+            "16g5xx0"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal"
+        },
+        {
+          "id": "19yvjv8",
+          "parent": null,
+          "source": "project.providers.exports",
+          "target": "services",
+          "label": "Requests upstream BibTeX",
+          "relations": [
+            "3f5dy8"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal",
+          "technology": "HTTPS"
+        },
+        {
+          "id": "d115p",
+          "parent": null,
+          "source": "project.providers.records",
+          "target": "services",
+          "label": "Requests bibliographic JSON records",
+          "relations": [
+            "fpka6i"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal",
+          "technology": "HTTPS"
+        },
+        {
+          "id": "1kalwbi",
+          "parent": null,
+          "source": "project.server.import_bridge",
+          "target": "zotero",
+          "label": "Delegates single-record import",
+          "relations": [
+            "rh3bvr"
+          ],
+          "color": "gray",
+          "line": "dashed",
+          "head": "normal",
+          "technology": "HTTP JSON"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "project",
+          "parent": null,
+          "level": 0,
+          "children": [
+            "project.browser",
+            "project.server",
+            "project.providers"
+          ],
+          "inEdges": [],
+          "outEdges": [
+            "19yvjv8",
+            "d115p",
+            "1kalwbi"
+          ],
+          "title": "Zotero GUI",
+          "modelRef": "project",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "A React library browser backed by an Express adapter to a local Zotero SQLite database. The application reads and validates library snapshots, supports collection/tag/diagnostic views, fuzzy search, citations and attachment launching, and imports identifiers through command-based resolvers and Zotero's external write endpoint."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "src/main.tsx",
+              "src/App.tsx",
+              "src/server/main.ts",
+              "src/server/server.ts"
+            ],
+            "ownership": "Repository-owned application and adapters. React, TanStack Table, Radix, Citation.js, fzf and Zod are external libraries. Zotero owns the authoritative library and import semantics. Resolver implementations are tracked application code, while provider records are external data.",
+            "sourceRevision": "63e50926d15007d2faa42297fda16d3248188dea"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/main.tsx",
+              "title": "src/main.tsx"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/App.tsx",
+              "title": "src/App.tsx"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/main.ts",
+              "title": "src/server/main.ts"
+            }
+          ],
+          "technology": "React; TypeScript; Express; node:sqlite; resolver subprocesses",
+          "kind": "repository",
+          "depth": 2,
+          "navigateTo": "subsystems"
+        },
+        {
+          "id": "project.browser",
+          "parent": "project",
+          "level": 1,
+          "children": [
+            "project.browser.import_ui"
+          ],
+          "inEdges": [],
+          "outEdges": [
+            "8klepj"
+          ],
+          "title": "Browser application",
+          "modelRef": "project.browser",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Composes the live-library workspace and browser-only feature state."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "src/App.tsx",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/App.tsx",
+              "title": "src/App.tsx"
+            }
+          ],
+          "technology": "React",
+          "kind": "application",
+          "depth": 1,
+          "navigateTo": "browserflow"
+        },
+        {
+          "id": "project.browser.import_ui",
+          "parent": "project.browser",
+          "level": 2,
+          "children": [],
+          "inEdges": [],
+          "outEdges": [
+            "8klepj"
+          ],
+          "title": "Identifier import modal",
+          "modelRef": "project.browser.import_ui",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Loads resolver metadata on open, lets the user choose a configured accepted-input type, posts identifier/resolver/real collection keys, validates the created-item response and requests a fresh library load."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "src/components/AddByIdentifierModal.tsx",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/components/AddByIdentifierModal.tsx",
+              "title": "src/components/AddByIdentifierModal.tsx"
+            }
+          ],
+          "technology": "React; Fetch; Radix",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.server",
+          "parent": "project",
+          "level": 1,
+          "children": [
+            "project.server.routes",
+            "project.server.resolvers",
+            "project.server.import_bridge"
+          ],
+          "inEdges": [
+            "8klepj"
+          ],
+          "outEdges": [
+            "1x4k3lr",
+            "15zutee",
+            "1kalwbi"
+          ],
+          "title": "Local HTTP and data adapters",
+          "modelRef": "project.server",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Provides the browser API, database snapshot projection, resolver execution and attachment launcher."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "src/server/main.ts",
+              "src/server/server.ts"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/main.ts",
+              "title": "src/server/main.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/server.ts",
+              "title": "src/server/server.ts"
+            }
+          ],
+          "technology": "Express; Node",
+          "kind": "application",
+          "depth": 1,
+          "navigateTo": "dataflow"
+        },
+        {
+          "id": "project.server.routes",
+          "parent": "project.server",
+          "level": 2,
+          "children": [],
+          "inEdges": [
+            "8klepj"
+          ],
+          "outEdges": [
+            "16xrbud"
+          ],
+          "title": "HTTP validation and fault boundaries",
+          "modelRef": "project.server.routes",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Routes library/startup/resolver metadata requests and import/open mutations; rejects UI-only collection sentinels, validates request/response shapes and distinguishes local resolver failures, upstream Zotero failures and local attachment-launch failures in structured JSON errors."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "src/server/server.ts",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/server.ts",
+              "title": "src/server/server.ts"
+            }
+          ],
+          "technology": "Express JSON; Zod",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.server.resolvers",
+          "parent": "project.server",
+          "level": 2,
+          "children": [],
+          "inEdges": [
+            "16xrbud"
+          ],
+          "outEdges": [
+            "1x4k3lr",
+            "15zutee",
+            "dzmhqa"
+          ],
+          "title": "Resolver manifest and bounded child execution",
+          "modelRef": "project.server.resolvers",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Validates unique plugin/input IDs and regexes, spawns trusted configured command/argv in a configured cwd, writes the identifier on stdin, bounds timeout/stdout/stderr, kills failed children and validates exactly one BibTeX record with title and author/editor before import."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "src/server/resolverPlugins.ts",
+              "src/utils/bibtexParser.ts"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/resolverPlugins.ts",
+              "title": "src/server/resolverPlugins.ts"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/utils/bibtexParser.ts",
+              "title": "src/utils/bibtexParser.ts"
+            }
+          ],
+          "technology": "Node spawn; stdin/stdout; Zod; bibtex-parse-js",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.providers",
+          "parent": "project",
+          "level": 1,
+          "children": [
+            "project.providers.exports",
+            "project.providers.records"
+          ],
+          "inEdges": [
+            "1x4k3lr",
+            "15zutee"
+          ],
+          "outEdges": [
+            "19yvjv8",
+            "d115p"
+          ],
+          "title": "Repository-owned identifier resolver programs",
+          "modelRef": "project.providers",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Standalone stdin-to-BibTeX programs implement provider-specific normalization and record extraction."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "resolver-plugins/doi.mjs",
+              "resolver-plugins/isbn.mjs"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/resolver-plugins/doi.mjs",
+              "title": "resolver-plugins/doi.mjs"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/resolver-plugins/isbn.mjs",
+              "title": "resolver-plugins/isbn.mjs"
+            }
+          ],
+          "technology": "Node ESM",
+          "kind": "library",
+          "depth": 1
+        },
+        {
+          "id": "project.server.import_bridge",
+          "parent": "project.server",
+          "level": 2,
+          "children": [],
+          "inEdges": [
+            "dzmhqa"
+          ],
+          "outEdges": [
+            "1kalwbi"
+          ],
+          "title": "Zotero write client",
+          "modelRef": "project.server.import_bridge",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Posts raw validated BibTeX and collection_keys to the configured import endpoint with operation import_bibtex, validates a single-item completion response and separates HTTP/transport upstream failures from local execution faults."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": "src/server/resolverPlugins.ts",
+            "state": "Success comes from the write response; the route does not require immediate visibility in a separate SQLite snapshot.",
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/src/server/resolverPlugins.ts",
+              "title": "src/server/resolverPlugins.ts"
+            }
+          ],
+          "technology": "HTTP JSON",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.providers.exports",
+          "parent": "project.providers",
+          "level": 2,
+          "children": [],
+          "inEdges": [
+            "1x4k3lr"
+          ],
+          "outEdges": [
+            "19yvjv8"
+          ],
+          "title": "DOI and arXiv BibTeX exports",
+          "modelRef": "project.providers.exports",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Normalizes DOI/arXiv identifier or URL input, preserves DOI suffix data, requests DOI content negotiation or arXiv BibTeX export and emits one text entry."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "resolver-plugins/doi.mjs",
+              "resolver-plugins/arxiv.mjs"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/resolver-plugins/doi.mjs",
+              "title": "resolver-plugins/doi.mjs"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/resolver-plugins/arxiv.mjs",
+              "title": "resolver-plugins/arxiv.mjs"
+            }
+          ],
+          "technology": "Fetch; application/x-bibtex",
+          "kind": "subsystem"
+        },
+        {
+          "id": "project.providers.records",
+          "parent": "project.providers",
+          "level": 2,
+          "children": [],
+          "inEdges": [
+            "15zutee"
+          ],
+          "outEdges": [
+            "d115p"
+          ],
+          "title": "Open Library and zbMATH records",
+          "modelRef": "project.providers.records",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Reads Open Library ISBN JSON or an exactly-one zbMATH journal-article result, validates required bibliographic fields, constructs CSL records and serializes with Citation.js; shared stdin/name helpers reject invalid record input."
+          },
+          "tags": [
+            "owned"
+          ],
+          "metadata": {
+            "sourcePaths": [
+              "resolver-plugins/isbn.mjs",
+              "resolver-plugins/isbn-lib.mjs",
+              "resolver-plugins/zbmath.mjs",
+              "resolver-plugins/zbmath-lib.mjs",
+              "resolver-plugins/utils.mjs"
+            ],
+            "ownership": "Repository-maintained implementation in inspected tree"
+          },
+          "links": [
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/resolver-plugins/isbn.mjs",
+              "title": "resolver-plugins/isbn.mjs"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/resolver-plugins/isbn-lib.mjs",
+              "title": "resolver-plugins/isbn-lib.mjs"
+            },
+            {
+              "url": "https://github.com/dzackgarza/zotero-gui/blob/63e50926d15007d2faa42297fda16d3248188dea/resolver-plugins/zbmath.mjs",
+              "title": "resolver-plugins/zbmath.mjs"
+            }
+          ],
+          "technology": "Fetch JSON; Citation.js BibTeX",
+          "kind": "subsystem"
+        },
+        {
+          "id": "zotero",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "1kalwbi"
+          ],
+          "outEdges": [],
+          "title": "Zotero library and write add-on",
+          "modelRef": "zotero",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "Owns SQLite schema/storage, authoritative import operations, translator field mapping and version availability."
+          },
+          "tags": [
+            "external"
+          ],
+          "metadata": {
+            "ownership": "External dependency; implementation is outside this repository"
+          },
+          "technology": "SQLite file; HTTP /version and /write",
+          "kind": "externalService"
+        },
+        {
+          "id": "services",
+          "parent": null,
+          "level": 0,
+          "children": [],
+          "inEdges": [
+            "19yvjv8",
+            "d115p"
+          ],
+          "outEdges": [],
+          "title": "Bibliographic providers",
+          "modelRef": "services",
+          "shape": "rectangle",
+          "color": "primary",
+          "style": {
+            "opacity": 15,
+            "size": "md"
+          },
+          "description": {
+            "txt": "DOI negotiation, arXiv BibTeX, Open Library Books API and zbMATH document search."
+          },
+          "tags": [
+            "external"
+          ],
+          "metadata": {
+            "ownership": "External dependency; implementation is outside this repository"
+          },
+          "technology": "HTTPS",
+          "kind": "externalService"
+        }
+      ],
+      "hash": "rmp5Qd_oAzWvQme3KePf3Rc8fuMbTPP-M-nDE7PzKRk"
+    }
+  },
+  "deployments": {
+    "elements": {},
+    "relations": {}
+  },
+  "imports": {},
+  "manualLayouts": {}
+}

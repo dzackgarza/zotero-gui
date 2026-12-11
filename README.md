@@ -1,5 +1,7 @@
 # Zotero GUI
 
+[Architecture map](ARCHITECTURE.md) — implemented subsystems, source references, diagrams and machine-readable model.
+
 A local web application for viewing your Zotero libraries and resolving/importing research papers directly to Zotero using custom resolver plugins.
 
 ## Prerequisites
