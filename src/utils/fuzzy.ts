@@ -3,7 +3,7 @@ import fold2ascii from 'fold-to-ascii';
 import { Fzf } from 'fzf';
 import { transliterate } from 'transliteration';
 import { ZoteroItem, AdvancedSearchSettings, Creator } from '../types';
-import { bbtExtraCreators, bbtPrimaryCreator } from './bbtExtraCreators';
+import { bbtExtraCreators, bbtExtraDate, bbtPrimaryCreator } from './bbtExtraCreators';
 
 const BBT_UNSAFE_CITEKEY_CHARS = /["#%'(),={}~\s]/g;
 
@@ -82,8 +82,9 @@ function bbtCleanCitekey(value: string): string {
 }
 
 function bbtYearSubstring(item: ZoteroItem): string {
-  if (item.date === undefined) return '';
-  const match = item.date.match(/\d{4}/);
+  const date = item.date !== undefined && item.date.length > 0 ? item.date : bbtExtraDate(item.extra);
+  if (date === undefined) { return ''; }
+  const match = date.match(/\d{4}/);
   if (match === null) return '';
   return match[0].slice(2, 6);
 }

@@ -174,6 +174,21 @@ describe('citation-key selectors', () => {
     expect(nonstandardCitekeyItems(records).map(entry => entry.id)).toEqual(['extra-invalid', 'extra-prefixed', 'extra-csl']);
   });
 
+  it.each([
+    ['Date: 2019', '', 'Mor19'], ['Issued: 2019', undefined, 'Mor19'],
+    ['Date Decided: 2019', '', 'Mor19'], ['Issue Date: 2019', '', 'Mor19'],
+    ['Date Enacted: 2019', '', 'Mor19'], ['Date: 2018\nIssued: 2019', '', 'Mor19'],
+    ['"Date": 2019', '', 'Mor19'], ['{:Date: 2019}', '', 'Mor19'],
+    ['Date: 2018', '2019', 'Mor19'], ['csl.date: 2019', '', 'Mor'],
+    ['tex.date: 2019', '', 'Mor'], ['Date=2019', '', 'Mor'], ['Date: 2019\nIssued:', '', 'Mor'],
+  ] as [string, string | undefined, string][])('uses the effective date (%s)', (extra, date, base) => {
+    const records = [base, base + 'a', base === 'Mor' ? 'Mor19' : 'Mor18b'].map((citekey, index) => ({
+      ...item(String(index), citekey, [], [], false, citekey), creators: [], date, extra: 'Author: Mori\n' + extra,
+    }));
+    expect(selectItemsForCollection(records, collections, 'citekey-families', base.toLowerCase())).toEqual(records.slice(0, 2));
+    expect(nonstandardCitekeyItems(records)).toEqual(records.slice(2));
+  });
+
   it('uses the item type’s primary creator before editor fallbacks', () => {
     const creators = [
       { firstName: '', lastName: 'Doe', creatorType: 'editor' },

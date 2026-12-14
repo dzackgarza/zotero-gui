@@ -12,11 +12,31 @@ const patterns = [
   /^(?:(?<tex>(bib(la)?)?tex\.)|(?<csl>csl\.))?(?<key>[^:=]+)\s*(?<assign>[:=])\s*(?<value>[\S\s]*)/i,
 ];
 
-function extraCreatorField(line: string): [string[], string] | undefined {
+function extraField(line: string): { key: string; value: string } | undefined {
   const groups = patterns.map(pattern => line.match(pattern)).find(match => match !== null)?.groups;
   if (groups === undefined || groups.tex !== undefined || groups.csl !== undefined || groups.assign !== ':') { return undefined; }
-  const roles = labels.get(groups.key.toLowerCase().replace(/[^a-z]/g, ''));
-  return roles === undefined ? undefined : [roles, groups.value.trim()];
+  return { key: groups.key.toLowerCase().replace(/[^a-z]/g, ''), value: groups.value.trim() };
+}
+
+function extraCreatorField(line: string): [string[], string] | undefined {
+  const field = extraField(line);
+  if (field === undefined) { return undefined; }
+  const roles = labels.get(field.key);
+  return roles === undefined ? undefined : [roles, field.value];
+}
+
+const dateLabels = new Set(['date', 'issued', 'datedecided', 'issuedate', 'dateenacted']);
+
+export function bbtExtraDate(extra: string | undefined): string | undefined {
+  if (extra === undefined) { return undefined; }
+  let date: string | undefined;
+  for (const line of extra.split('\n')) {
+    const field = extraField(line);
+    if (field !== undefined && dateLabels.has(field.key)) {
+      date = field.value;
+    }
+  }
+  return date;
 }
 
 function appendRole(fields: Map<string, string[]>, role: string, value: string): void {
