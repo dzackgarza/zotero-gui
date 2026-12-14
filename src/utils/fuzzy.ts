@@ -26,9 +26,9 @@ function bbtFamilyName(creator: Creator): string {
 }
 
 function bbtCreatorBucket(creatorType: string, primaryCreator: string): CreatorBucket {
-  if (creatorType === 'editor' || creatorType === 'serieseditor') return 'editor';
+  if (creatorType === 'editor' || creatorType === 'serieseditor') { return 'editor'; }
   if (creatorType === 'translator') return 'translator';
-  if (creatorType === primaryCreator) return 'author';
+  if (creatorType === primaryCreator) { return 'author'; }
   return 'collaborator';
 }
 
@@ -43,13 +43,13 @@ function bbtAuthors(item: ZoteroItem): string[] {
   const primaryCreator = bbtPrimaryCreator(item.itemType);
   for (const creator of item.creators) {
     const name = bbtFamilyName(creator);
-    if (!name) continue;
+    if (!name) { continue; }
     buckets[bbtCreatorBucket(creator.creatorType, primaryCreator)].push(name);
   }
 
   for (const creator of bbtExtraCreators(item.extra)) {
     const name = bbtTransliterate(creator.name);
-    if (!name) continue;
+    if (!name) { continue; }
     buckets[bbtCreatorBucket(creator.creatorType, primaryCreator)].push(name);
   }
 

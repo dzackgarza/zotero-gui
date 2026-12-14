@@ -13,7 +13,7 @@ const patterns = [
 
 function extraCreatorField(line: string): [string[], string] | undefined {
   const groups = patterns.map(pattern => line.match(pattern)).find(match => match !== null)?.groups;
-  if (groups === undefined || groups.tex !== undefined || groups.csl !== undefined || groups.assign !== ':') return undefined;
+  if (groups === undefined || groups.tex !== undefined || groups.csl !== undefined || groups.assign !== ':') { return undefined; }
   const roles = labels.get(groups.key.toLowerCase().replace(/[^a-z]/g, ''));
   return roles === undefined ? undefined : [roles, groups.value.trim()];
 }
@@ -27,7 +27,7 @@ export function bbtExtraCreators(extra: string | undefined): { creatorType: stri
   const zotero = new Map<string, string[]>();
   for (const line of (extra ?? '').split('\n')) {
     const field = extraCreatorField(line);
-    if (field === undefined) continue;
+    if (field === undefined) { continue; }
     const [[cslRole, zoteroRole], value] = field;
     appendRole(csl, cslRole, value);
     appendRole(zotero, zoteroRole, value);
