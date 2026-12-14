@@ -3,7 +3,8 @@ import schema from './bbtExtraCreatorLabels.json' with { type: 'json' };
 const labels = new Map(Object.entries(schema.creatorLabels));
 const primary = new Map(Object.entries(schema.primaryCreator));
 export function bbtPrimaryCreator(itemType: string): string {
-  return primary.get(itemType) ?? '';
+  const creator = primary.get(itemType);
+  return creator === undefined ? '' : creator;
 }
 const patterns = [
   /^{:(?<key>[^:]+)(?<assign>:)\s*(?<value>[^}]+)}$/i,
@@ -19,13 +20,19 @@ function extraCreatorField(line: string): [string[], string] | undefined {
 }
 
 function appendRole(fields: Map<string, string[]>, role: string, value: string): void {
-  fields.set(role, [...(fields.get(role) ?? []), value]);
+  const previous = fields.get(role);
+  if (previous === undefined) {
+    fields.set(role, [value]);
+  } else {
+    previous.push(value);
+  }
 }
 
 export function bbtExtraCreators(extra: string | undefined): { creatorType: string; name: string }[] {
   const csl = new Map<string, string[]>();
   const zotero = new Map<string, string[]>();
-  for (const line of (extra ?? '').split('\n')) {
+  if (extra === undefined) { return []; }
+  for (const line of extra.split('\n')) {
     const field = extraCreatorField(line);
     if (field === undefined) { continue; }
     const [[cslRole, zoteroRole], value] = field;
@@ -33,7 +40,8 @@ export function bbtExtraCreators(extra: string | undefined): { creatorType: stri
     appendRole(zotero, zoteroRole, value);
   }
   for (const [role, values] of zotero) {
-    csl.set(role, [...values, ...(csl.get(role) ?? []).slice(values.length)]);
+    const previous = csl.get(role);
+    csl.set(role, previous === undefined ? values : [...values, ...previous.slice(values.length)]);
   }
   return [...csl].flatMap(([creatorType, values]) => values
     .filter(value => value.split(/\s*\|\|\s*/).length !== 2)
