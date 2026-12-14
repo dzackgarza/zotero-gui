@@ -49,14 +49,14 @@ function item(
   };
 }
 
-describe('library selectors', () => {
-  const collections: Collection[] = [
-    { kind: 'real', id: 'root', name: 'Root', key: 'ROOTKEY' },
-    { kind: 'real', id: 'child', name: 'Child', parentId: 'root', key: 'CHILDKEY' },
-    { kind: 'real', id: 'grandchild', name: 'Grandchild', parentId: 'child', key: 'GRANDKEY' },
-    { kind: 'real', id: 'sibling', name: 'Sibling', key: 'SIBKEY' },
-  ];
+const collections: Collection[] = [
+  { kind: 'real', id: 'root', name: 'Root', key: 'ROOTKEY' },
+  { kind: 'real', id: 'child', name: 'Child', parentId: 'root', key: 'CHILDKEY' },
+  { kind: 'real', id: 'grandchild', name: 'Grandchild', parentId: 'child', key: 'GRANDKEY' },
+  { kind: 'real', id: 'sibling', name: 'Sibling', key: 'SIBKEY' },
+];
 
+describe('library selectors', () => {
   const items: ZoteroItem[] = [
     item('root-item', 'Root Algebra', ['root'], ['algebra'], false),
     item('child-item', 'Child Algebra', ['child'], ['algebra'], false),
@@ -107,6 +107,9 @@ describe('library selectors', () => {
     expect(sortableValue(titlelessItem, 'title')).toBe('');
   });
 
+});
+
+describe('citation-key selectors', () => {
   it('selects families by metadata-derived base, not by trimming the key itself', () => {
     function record(id: string, surname: string, citekey: string | null, date?: string): ZoteroItem {
       return { ...item(id, id, [], [], false, citekey), date,
