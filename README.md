@@ -36,6 +36,23 @@ After dependency changes, restart the frontend with `just dev` and hard-reload t
 The frontend implementation runs Vite with forced dependency optimization so stale `/node_modules/.vite/deps/` URLs are regenerated instead of reusing an outdated optimizer cache.
 Use `just diagnostic-live-vite-deps` against the running frontend to verify that the current server is serving every optimized dependency recorded by Vite.
 
+### Compare citation-key variants
+
+Under **Views**, choose **Citation Key Families** and select a base key. The table
+shows the active records in that family; the usual search, sorting, and item
+inspector remain available. A family contains at least two records whose keys
+match the library's metadata-derived Better BibTeX formula, either exactly or
+with an alphabetic disambiguation suffix (case-insensitive, including aa, ab,
+and longer suffixes).
+This is a candidate comparison, not a duplicate or merge decision. The
+**Nonstandard Citation Key** view shows missing keys and keys that do not match
+the convention, including custom or historical assignments. A matching key
+cannot by itself establish whether it was automatically generated or assigned
+manually; matching manual assignments remain candidates.
+
+The creator inputs include unprefixed literal name fields in Zotero Extra, as
+recognized by [Better BibTeX 9.0.77](https://github.com/retorquere/zotero-better-bibtex/blob/a43de5246abae08ede6da6bc409323f18d8f0723/content/extra.ts). The local creator-label projection follows its [Zotero/CSL field mapping](https://github.com/retorquere/zotero-better-bibtex/blob/a43de5246abae08ede6da6bc409323f18d8f0723/content/item-schema.ts) and [formatter](https://github.com/retorquere/zotero-better-bibtex/blob/a43de5246abae08ede6da6bc409323f18d8f0723/content/key-manager/formatter.ts); explicit TeX and CSL overrides are not creator metadata for that formatter.
+
 ## Configuration
 
 - `zotero-gui.config.json` is required at startup and must contain the server port, immutable Zotero DB URI, Zotero storage directory, resolver manifest path, resolver execution limits, and Zotero write endpoint.
