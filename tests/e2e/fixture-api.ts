@@ -167,6 +167,8 @@ function citationKeyFamilyLibrary(): LibraryPayload {
       record('MORI_AA', 'Mori overflow suffix', 'Mori', 'Mor19aa', '2019'),
       record('MORI_MATCH', 'Mori matching assignment', 'Mori', 'Mor19ZZ', '2019'),
       record('MORI_INVALID', 'Mori invalid suffix', 'Mori', 'Mor19aa2', '2019'),
+      { ...record('MORI_EXTRA', 'Mori Extra author', 'Mori', 'Mor19ab', '2019'), creators: [], extra: 'Author: Mori' },
+      { ...record('MORI_EXTRA_INVALID', 'Unrelated Extra author', 'Mori', 'Mor19ac', '2019'), creators: [], extra: 'Author: Doe' },
       record('MO_BASE', 'Mo first work', 'Mo', 'Mo'),
       record('MO_SUFFIX', 'Mo second work', 'Mo', 'Mob'),
       record('MOR_BASE', 'Mora first work', 'Mora', 'Mor'),

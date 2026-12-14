@@ -150,6 +150,40 @@ describe('library selectors', () => {
     }).map(entry => entry.id)).toEqual(['mori-publication']);
   });
 
+  it('includes literal Extra creators in the metadata-derived family base', () => {
+    const records = [
+      { ...item('extra-base', 'Extra base', [], [], false, 'Mor19'), creators: [], date: '2019', extra: 'Author: Mori' },
+      { ...item('extra-suffix', 'Extra suffix', [], [], false, 'Mor19aa'), creators: [], date: '2019', extra: 'Author: Mori' },
+      { ...item('extra-invalid', 'Wrong creator', [], [], false, 'Mor19b'), creators: [], date: '2019', extra: 'Author: Doe' },
+      { ...item('extra-prefixed', 'TeX field', [], [], false, 'Mor19c'), creators: [], date: '2019', extra: 'tex.author: Mori' },
+      { ...item('extra-csl', 'CSL field', [], [], false, 'Mor19d'), creators: [], date: '2019', extra: 'csl.author: Mori' },
+      { ...item('extra-mixed-base', 'Mixed author base', [], [], false, 'DM19'), creators: [{ firstName: '', lastName: 'Doe', creatorType: 'author' }], date: '2019', extra: 'Author: Mori' },
+      { ...item('extra-mixed-suffix', 'Mixed author suffix', [], [], false, 'DM19a'), creators: [{ firstName: '', lastName: 'Doe', creatorType: 'author' }], date: '2019', extra: '"Author": Mori' },
+      { ...item('extra-year-base', 'Year-only base', [], [], false, '19'), creators: [], date: '2019' },
+      { ...item('extra-year-suffix', 'Year-only suffix', [], [], false, '19a'), creators: [], date: '2019' },
+    ];
+    expect(selectItemsForCollection(records, collections, 'citekey-families', 'mor19').map(entry => entry.id))
+      .toEqual(['extra-base', 'extra-suffix']);
+    expect(selectItemsForCollection(records, collections, 'citekey-families', 'dm19').map(entry => entry.id))
+      .toEqual(['extra-mixed-base', 'extra-mixed-suffix']);
+    expect(selectItemsForCollection(records, collections, 'citekey-families', '19').map(entry => entry.id))
+      .toEqual(['extra-year-base', 'extra-year-suffix']);
+    expect(nonstandardCitekeyItems(records).map(entry => entry.id)).toEqual(['extra-invalid', 'extra-prefixed', 'extra-csl']);
+  });
+
+  it('uses the item type’s primary creator before editor fallbacks', () => {
+    const creators = [
+      { firstName: '', lastName: 'Doe', creatorType: 'editor' },
+      { firstName: '', lastName: 'Mori', creatorType: 'inventor' },
+    ];
+    const records: ZoteroItem[] = [
+      { ...item('patent-base', 'Patent', [], [], false, 'Mor19'), itemType: 'patent', creators, date: '2019' },
+      { ...item('patent-suffix', 'Patent variant', [], [], false, 'Mor19a'), itemType: 'patent', creators, date: '2019' },
+    ];
+    expect(selectItemsForCollection(records, collections, 'citekey-families', 'mor19')).toEqual(records);
+    expect(nonstandardCitekeyItems(records)).toEqual([]);
+  });
+
   it('accepts generated citekeys with standard disambiguation suffixes', () => {
     const manyAuthorCreators = [
       { firstName: 'Alice', lastName: 'Adams', creatorType: 'author' },
