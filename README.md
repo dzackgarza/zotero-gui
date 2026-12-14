@@ -40,12 +40,13 @@ Under **Views**, choose **Citation Key Families** and select a base key. The tab
 shows the active records in that family; the usual search, sorting, and item
 inspector remain available. A family contains at least two records whose keys
 match the library's metadata-derived Better BibTeX formula, either exactly or
-with the existing single-letter disambiguation suffix (case-insensitive).
+with an alphabetic disambiguation suffix (case-insensitive, including aa, ab,
+and longer suffixes).
 This is a candidate comparison, not a duplicate or merge decision. The
 **Nonstandard Citation Key** view shows missing keys and keys that do not match
 the convention, including custom or historical assignments. A matching key
 cannot by itself establish whether it was automatically generated or assigned
-manually.
+manually; matching manual assignments remain candidates.
 
 ## Configuration
 

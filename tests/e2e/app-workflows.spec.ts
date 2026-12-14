@@ -248,7 +248,7 @@ test('compares citation-key families without grouping unrelated prefixes or cust
 
   const family = page.getByLabel('Base citation key');
   const rows = page.locator('table tbody tr');
-  await expect(family.locator('option')).toHaveText(['mo (2)', 'mor (2)', 'mor19 (3)']);
+  await expect(family.locator('option')).toHaveText(['mo (2)', 'mor (2)', 'mor19 (6)']);
   await expect(family).toHaveValue('mo');
   await expect(rows).toHaveCount(2);
   await expect(rows.filter({ hasText: 'Mo first work' })).toHaveCount(1);
@@ -260,8 +260,9 @@ test('compares citation-key families without grouping unrelated prefixes or cust
   await expect(rows.filter({ hasText: 'Mora second work' })).toHaveCount(1);
 
   await family.selectOption('mor19');
-  await expect(rows).toHaveCount(3);
-  for (const title of ['Mori preprint', 'Mori publication', 'Mori distinct work']) {
+  await expect(rows).toHaveCount(6);
+  for (const title of ['Mori preprint', 'Mori publication', 'Mori distinct work',
+    'Mori last single letter', 'Mori overflow suffix', 'Mori matching assignment']) {
     await expect(rows.filter({ hasText: title })).toHaveCount(1);
   }
   const search = page.getByPlaceholder('Search authors, titles, DOI, tags...');
@@ -269,9 +270,10 @@ test('compares citation-key families without grouping unrelated prefixes or cust
   await expect(rows).toHaveCount(1);
   await expect(rows.filter({ hasText: 'Mori publication' })).toHaveCount(1);
   await search.clear();
-  await expect(rows).toHaveCount(3);
+  await expect(rows).toHaveCount(6);
 
   await page.getByRole('button', { name: 'Nonstandard Citation Key', exact: true }).click();
-  await expect(rows).toHaveCount(1);
+  await expect(rows).toHaveCount(2);
   await expect(rows.filter({ hasText: 'Custom assigned key' })).toHaveCount(1);
+  await expect(rows.filter({ hasText: 'Mori invalid suffix' })).toHaveCount(1);
 });

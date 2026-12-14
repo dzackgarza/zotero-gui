@@ -116,6 +116,10 @@ describe('library selectors', () => {
       record('mori-preprint', 'Mori', 'Mor19', '2019'),
       record('mori-publication', 'Mori', 'Mor19a', '2019'),
       record('mori-other-work', 'Mori', 'MOR19B', '2019'),
+      record('mori-last-single', 'Mori', 'Mor19z', '2019'),
+      record('mori-overflow', 'Mori', 'Mor19aa', '2019'),
+      record('mori-matching-assignment', 'Mori', 'Mor19ZZ', '2019'),
+      record('mori-invalid-suffix', 'Mori', 'Mor19aa2', '2019'),
       record('mo-base', 'Mo', 'Mo'),
       record('mo-suffix', 'Mo', 'Mob'),
       record('mor-base', 'Mora', 'Mor'),
@@ -127,9 +131,10 @@ describe('library selectors', () => {
       { ...record('no-metadata', 'Mori', 'Mor19e', '2019'), creators: [] },
     ];
     const view = 'citekey-families';
-    expect(countItemsForCollection(records, collections, view)).toBe(7);
+    expect(countItemsForCollection(records, collections, view)).toBe(10);
     expect(selectItemsForCollection(records, collections, view, 'mor19').map(entry => entry.id))
-      .toEqual(['mori-preprint', 'mori-publication', 'mori-other-work']);
+      .toEqual(['mori-preprint', 'mori-publication', 'mori-other-work', 'mori-last-single',
+        'mori-overflow', 'mori-matching-assignment']);
     expect(selectItemsForCollection(records, collections, view, 'mo').map(entry => entry.id))
       .toEqual(['mo-base', 'mo-suffix']);
     expect(selectItemsForCollection(records, collections, view, 'mor').map(entry => entry.id))
@@ -139,7 +144,7 @@ describe('library selectors', () => {
     expect(selectItemsForCollection(ambiguous, collections, view, 'mo')).toEqual(ambiguous);
     expect(selectItemsForCollection(ambiguous, collections, view, 'mor')).toEqual([]);
     expect(nonstandardCitekeyItems(records).map(entry => entry.id))
-      .toEqual(['custom-key', 'missing-key', 'no-metadata']);
+      .toEqual(['mori-invalid-suffix', 'custom-key', 'missing-key', 'no-metadata']);
     expect(selectVisibleLibraryItems({ items: records, collections, selectedCollectionId: view,
       selectedTag: null, searchSettings: searchSettings('publication'), citationKeyBase: 'mor19',
     }).map(entry => entry.id)).toEqual(['mori-publication']);

@@ -373,7 +373,7 @@ export default function App() {
                   <span>{families.size} families</span>
                 </label>
               ) : <p>No citation key families found.</p>}
-              <p>Compare items whose keys match the library formula, with or without its single-letter suffix. These are candidates, not confirmed duplicates or proof of how a key was assigned. Keys outside the convention can be inspected in{' '}
+              <p>Compare items whose keys match the library formula, with or without its alphabetic suffix (including multi-letter suffixes). These are candidates, not confirmed duplicates; stored keys do not reveal whether an assignment was automatic or manual. Keys outside the convention can be inspected in{' '}
                 <button type="button" className="underline" onClick={() => {
                   setSelectedCollectionId('nonstandard-citekey');
                   setSelectedTag(null);

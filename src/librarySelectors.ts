@@ -111,7 +111,7 @@ function matchingCitationKeyBase(item: ZoteroItem): string | undefined {
     return undefined;
   }
   const suffix = key.slice(base.length);
-  return suffix === '' || /^[a-z]$/.test(suffix) ? base : undefined;
+  return suffix === '' || /^[a-z]+$/.test(suffix) ? base : undefined;
 }
 
 export function nonstandardCitekeyItems(items: ZoteroItem[]): ZoteroItem[] {
