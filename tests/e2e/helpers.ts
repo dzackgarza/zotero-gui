@@ -11,6 +11,7 @@ type ScenarioName =
   | 'attachment-missing-path'
   | 'add-item'
   | 'citation-items'
+  | 'citation-key-families'
   | 'toast-timing';
 
 const e2eConfig = loadAppConfig(path.resolve(process.cwd(), 'zotero-gui.e2e.config.json'));

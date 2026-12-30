@@ -28,7 +28,6 @@ export default function SidebarCollections({
   onSelectTag,
   theme
 }: SidebarCollectionsProps) {
-  // Styles dynamically based on the VS theme
   const getSidebarBg = () => {
     switch (theme) {
       case 'code-light':
@@ -81,12 +80,10 @@ export default function SidebarCollections({
     return countItemsForCollection(items, collections, collectionId);
   };
 
-  // Recursively render collection nodes safely
   const renderCollectionNode = (col: Collection, depth: number = 0) => {
     const count = getItemCount(col.id);
     const isSelected = selectedCollectionId === col.id;
 
-    // Render child sub-collections. Only real collections have a parent.
     const childNodes = collections.filter(c => c.kind === 'real' && c.parentId === col.id);
 
     return (
@@ -94,7 +91,7 @@ export default function SidebarCollections({
         <div
           onClick={() => {
             onSelectCollection(col.id);
-            onSelectTag(null); // Clear tag selection when moving categories
+            onSelectTag(null);
           }}
           style={{ paddingLeft: `${depth * 12 + 8}px` }}
           className={`group flex items-center justify-between py-1.5 pr-2.5 rounded-sm cursor-pointer transition select-none ${getFolderSelectedClass(isSelected)}`}
@@ -113,7 +110,6 @@ export default function SidebarCollections({
           </span>
         </div>
 
-        {/* Sub-directories recursive drawer */}
         {childNodes.length > 0 && (
           <div className="space-y-0.5">
             {childNodes.map(child => renderCollectionNode(child, depth + 1))}
@@ -123,8 +119,6 @@ export default function SidebarCollections({
     );
   };
 
-  // Top-level real collections: real collections with no parent. The synthetic
-  // library-root view is not a real collection and is rendered separately.
   const rootCollections = collections.filter(c => c.kind === 'real' && c.parentId === undefined);
   const tagCloud = selectTagCloud(items, 15);
 
@@ -132,7 +126,6 @@ export default function SidebarCollections({
     <div className={`h-full flex flex-col ${getSidebarBg()} select-none`}>
         <Accordion.Root type="multiple" defaultValue={["collections", "views", "tags"]} className="w-full flex-1 flex flex-col space-y-4 min-h-0 overflow-hidden">
           
-          {/* Collections Section */}
           <Accordion.Item value="collections" className="flex flex-col min-h-0 overflow-hidden">
             <div className={`flex items-center justify-between pb-2 shrink-0 select-none border-b ${theme === 'code-light' ? 'border-zinc-200' : theme === 'monokai' ? 'border-[#3e3d32]' : 'border-slate-850'}`}>
               <Accordion.Trigger className="font-semibold text-[10px] text-slate-400 uppercase tracking-widest flex items-center gap-1.5 cursor-pointer hover:text-slate-200 outline-hidden select-none">
@@ -142,7 +135,6 @@ export default function SidebarCollections({
             </div>
 
             <Accordion.Content className="flex-1 overflow-y-auto pr-1 mt-2 space-y-0.5 min-h-[80px] scrollbar-thin scrollbar-thumb-slate-800 select-none data-[state=closed]:animate-slide-up data-[state=open]:animate-slide-down">
-              {/* Core 'All items' folder */}
               <div
                 onClick={() => {
                   onSelectCollection('all');
@@ -159,12 +151,10 @@ export default function SidebarCollections({
                 </span>
               </div>
 
-              {/* Nested user collections */}
               {rootCollections.map(rootItem => renderCollectionNode(rootItem))}
             </Accordion.Content>
           </Accordion.Item>
 
-          {/* Views Section */}
           <Accordion.Item value="views" className={`flex flex-col min-h-0 shrink-0 border-t pt-2 ${theme === 'code-light' ? 'border-zinc-200' : theme === 'monokai' ? 'border-[#3e3d32]' : 'border-slate-850'}`}>
             <Accordion.Trigger className="font-semibold text-[10px] text-slate-400 uppercase tracking-widest pl-2 mb-2 flex items-center gap-1.5 cursor-pointer select-none hover:text-slate-205 outline-hidden">
               <ChevronDown className="h-3.5 w-3.5 text-sky-400 shrink-0 transition-transform duration-200 data-[state=closed]:-rotate-90" />
@@ -172,7 +162,6 @@ export default function SidebarCollections({
             </Accordion.Trigger>
 
             <Accordion.Content className="space-y-0.5 select-none max-h-48 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-800 pr-1 data-[state=closed]:animate-slide-up data-[state=open]:animate-slide-down">
-              {/* Duplicate Items */}
               <div
                 onClick={() => {
                   onSelectCollection('duplicates');
@@ -189,7 +178,6 @@ export default function SidebarCollections({
                 </span>
               </div>
 
-              {/* No PDF Attachment */}
               <div
                 onClick={() => {
                   onSelectCollection('no-pdf');
@@ -206,7 +194,6 @@ export default function SidebarCollections({
                 </span>
               </div>
 
-              {/* No Extraction */}
               <div
                 onClick={() => {
                   onSelectCollection('no-extraction');
@@ -223,7 +210,6 @@ export default function SidebarCollections({
                 </span>
               </div>
 
-              {/* Nonstandard Citation Key */}
               <div
                 onClick={() => {
                   onSelectCollection('nonstandard-citekey');
@@ -240,10 +226,27 @@ export default function SidebarCollections({
                 </span>
               </div>
 
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectCollection('citekey-families');
+                  onSelectTag(null);
+                }}
+                className={`w-full flex items-center justify-between py-1.5 px-2 rounded-sm cursor-pointer transition select-none ${getFolderSelectedClass(selectedCollectionId === 'citekey-families')}`}
+                aria-pressed={selectedCollectionId === 'citekey-families'}
+              >
+                <span className="flex items-center gap-2">
+                  <Key className="h-3.5 w-3.5" />
+                  <span>Citation Key Families</span>
+                </span>
+                <span className={`text-[10px] font-mono px-1 rounded ${getCounterClass(selectedCollectionId === 'citekey-families')}`}>
+                  {getItemCount('citekey-families')}
+                </span>
+              </button>
+
             </Accordion.Content>
           </Accordion.Item>
 
-          {/* Tags Section */}
           <Accordion.Item value="tags" className={`flex-1 flex flex-col min-h-[160px] border-t pt-3 min-h-0 overflow-hidden ${theme === 'code-light' ? 'border-zinc-200' : theme === 'monokai' ? 'border-[#3e3d32]' : 'border-slate-850'}`}>
             <Accordion.Trigger className="flex items-center gap-1.5 text-slate-400 font-semibold text-[10px] uppercase tracking-widest pl-2 mb-2 cursor-pointer select-none hover:text-slate-200 outline-hidden">
               <ChevronDown className="h-3.5 w-3.5 text-sky-400 shrink-0 transition-transform duration-200 data-[state=closed]:-rotate-90" />

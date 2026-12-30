@@ -3,29 +3,11 @@ import fold2ascii from 'fold-to-ascii';
 import { Fzf } from 'fzf';
 import { transliterate } from 'transliteration';
 import { ZoteroItem, AdvancedSearchSettings, Creator } from '../types';
+import { bbtExtraCreators, bbtExtraDate, bbtPrimaryCreator } from './bbtExtraCreators';
 
 const BBT_UNSAFE_CITEKEY_CHARS = /["#%'(),={}~\s]/g;
 
 type CreatorBucket = 'author' | 'editor' | 'translator' | 'collaborator';
-
-/**
- * Mirrors Better BibTeX's `clean` transliteration outcome: a name is folded to
- * ASCII, and any character that has no ASCII transliteration does not appear in
- * the derived key. BBT's source achieves this by emitting a U+FFFD replacement
- * sentinel for unknowns and including U+FFFD in its unsafe-character class so
- * the sentinel is later stripped (formatter.ts: `unsafechars = citekeyUnsafeChars
- * + '\uFFFD'`; `citekey.replace(this.re.unsafechars, '')`).
- *
- * We produce the same documented OUTCOME (untransliterable characters omitted)
- * but via an explicit, named omission at the transliteration step
- * (`unknown: ''`) rather than a silent sentinel round-trip. The sentinel path
- * was lossy in two ways this avoids: a multi-code-unit untransliterable
- * character (e.g. U+1D54F, a surrogate pair) corrupted the surrounding ASCII
- * prefix, and a literal U+FFFD already in the source data was stripped
- * indistinguishably from a transliteration miss. Omitting at the transliteration
- * step makes the drop deterministic and keeps the surrounding transliterable
- * letters intact, so U+FFFD is no longer part of the unsafe-character class.
- */
 function bbtTransliterate(value: string): string {
   return fold2ascii.foldMaintaining(transliterate(value, { unknown: '' }));
 }
@@ -43,13 +25,10 @@ function bbtFamilyName(creator: Creator): string {
   return bbtTransliterate(name.family);
 }
 
-function bbtCreatorBucket(creator: Creator): CreatorBucket {
-  const creatorType = creator.creatorType.toLowerCase();
-
-  if (creatorType === 'author') return 'author';
-  if (creatorType === 'editor') return 'editor';
-  if (creatorType === 'serieseditor') return 'editor';
+function bbtCreatorBucket(creatorType: string, primaryCreator: string): CreatorBucket {
+  if (creatorType === 'editor' || creatorType === 'serieseditor') { return 'editor'; }
   if (creatorType === 'translator') return 'translator';
+  if (creatorType === primaryCreator) { return 'author'; }
   return 'collaborator';
 }
 
@@ -61,10 +40,17 @@ function bbtAuthors(item: ZoteroItem): string[] {
     collaborator: [],
   };
 
+  const primaryCreator = bbtPrimaryCreator(item.itemType);
   for (const creator of item.creators) {
     const name = bbtFamilyName(creator);
-    if (!name) continue;
-    buckets[bbtCreatorBucket(creator)].push(name);
+    if (!name) { continue; }
+    buckets[bbtCreatorBucket(creator.creatorType, primaryCreator)].push(name);
+  }
+
+  for (const creator of bbtExtraCreators(item.extra)) {
+    const name = bbtTransliterate(creator.name);
+    if (!name) { continue; }
+    buckets[bbtCreatorBucket(creator.creatorType, primaryCreator)].push(name);
   }
 
   for (const bucket of ['author', 'editor', 'translator', 'collaborator'] as const) {
@@ -96,27 +82,18 @@ function bbtCleanCitekey(value: string): string {
 }
 
 function bbtYearSubstring(item: ZoteroItem): string {
-  if (item.date === undefined) return '';
-  const match = item.date.match(/\d{4}/);
+  const date = item.date !== undefined && item.date.length > 0 ? item.date : bbtExtraDate(item.extra);
+  if (date === undefined) { return ''; }
+  const match = date.match(/\d{4}/);
   if (match === null) return '';
   return match[0].slice(2, 6);
 }
-
-/**
- * Mirrors the fixed Better BibTeX formula used by this library: authorsAlpha + year.substring(3,4).
- */
 export function getStandardCitekey(item: ZoteroItem): string {
-  if (item.creators.length === 0) return '';
   return bbtCleanCitekey(`${bbtAuthorsAlpha(item)}${bbtYearSubstring(item)}`);
 }
 
 export interface ZoteroSearchDocument {
   item: ZoteroItem;
-  // Title is legitimately absent for titleless items (the real DB has them).
-  // The projection must not fabricate an empty-string title token: an absent
-  // title contributes no title term but the item stays searchable by its other
-  // fields. Keep this optional so a missing title is a representable data state,
-  // not a silent '' default.
   title?: string;
   creators_compact: string;
   creators: string;
@@ -179,29 +156,6 @@ const SEARCH_DOCUMENT_KEYS = new Set<ZoteroSearchKey>([
   'archiveLocation',
   'callNumber',
 ]);
-
-/**
- * The single source of truth for the "default searchable fields" contract.
- *
- * This is the canonical key subset for two distinct, explicitly-owned ranking
- * modes that both project items through {@link buildZoteroSearchDocuments} and
- * both validate against {@link SEARCH_DOCUMENT_KEYS}:
- *
- *   - The command palette (single-token fzf subsequence ranking, e.g. 'agtf'
- *     matches "Algebraic Geometry and Theta Functions") — see
- *     {@link rankPaletteDocuments}.
- *   - Advanced search's *default* enabled fields (per-whitespace-token fzf
- *     matching combined with token all/any) — App seeds
-   *     AdvancedSearchSettings.searchFields from {@link DEFAULT_SEARCH_FIELDS}.
- *
- * Both modes run on the same fuzzy engine (fzf); they differ only in how the
- * query is tokenized and combined (palette: the whole query as one
- * subsequence; advanced search: each whitespace token matched independently
- * and AND/OR-combined). Neither mode owns its own key list: both read this
- * one. Any consumer that needs "the fields searched by default" must derive
- * from here — re-listing the keys elsewhere reintroduces the split-truth this
- * constant exists to eliminate.
- */
 export const PALETTE_SEARCH_KEYS = [
   'title',
   'creators_compact',
@@ -209,12 +163,6 @@ export const PALETTE_SEARCH_KEYS = [
   'date',
   'citekey',
 ] as const;
-
-/**
- * Whether a projection key is in the canonical default-searchable set.
- * App seeds the advanced-search default field toggles from this predicate so
- * the palette key contract and the advanced-search defaults cannot diverge.
- */
 export const DEFAULT_SEARCH_FIELDS: ReadonlySet<string> = new Set(PALETTE_SEARCH_KEYS);
 
 function optionalSearchFieldText(value: string | undefined): string {
@@ -226,14 +174,6 @@ export function buildZoteroSearchDocuments(items: ZoteroItem[]): ZoteroSearchDoc
   return items.map(item => ({
     item,
     title: item.title,
-    // The `creators_compact` key is the canonical searchable creator field
-    // (it is the creator key in PALETTE_SEARCH_KEYS and the advanced-search
-    // column). Its searchable value is the FULL creator text (every creator's
-    // first and last name) so a user can find an item by any creator at any
-    // position — NOT formatCreatorsCompact's "Lastname et al." display form,
-    // which only names the leading author. Display/sort read
-    // formatCreatorsCompact directly (columnModel / sortableValue), so they
-    // are unaffected by this projection.
     creators_compact: creatorsSearchText(item.creators),
     creators: formatCreatorsFull(item.creators),
     publicationTitle: optionalSearchFieldText(item.publicationTitle),
@@ -276,8 +216,6 @@ function searchKey(value: string): ZoteroSearchKey {
 }
 
 function searchText(document: ZoteroSearchDocument, keys: ZoteroSearchKey[]): string {
-  // Absent fields (e.g. a titleless item's title) contribute no term rather
-  // than a fabricated empty token.
   return keys
     .map(key => document[key])
     .filter((value): value is string => value !== undefined)
@@ -299,10 +237,6 @@ function rankDocuments(
     casing: settings.matchCase ? 'case-sensitive' : 'case-insensitive',
     normalize: true,
   });
-
-  // One fuzzy engine (fzf) for both modes. Each whitespace token is matched
-  // independently; "all" keeps items every token matches (token-AND), "any"
-  // keeps items at least one token matches (token-OR).
   const tokens = trimmedQuery.split(/\s+/).filter(Boolean);
   const matchesByToken = tokens.map(token => new Set(fzf.find(token).map(result => result.item.item.id)));
   const matchesItem = settings.matchType === 'any'
@@ -345,10 +279,6 @@ export function filterZoteroItems(
     settings,
   ).map(document => document.item);
 }
-
-/**
- * Render authors list cleanly: e.g. "Vaswani, A. et al." or "Vaswani, Shazeer, Parmar"
- */
 export function formatCreatorsCompact(creators: { firstName: string; lastName: string }[]): string {
   if (creators.length === 0) return '—';
   if (creators.length === 1) return creators[0].lastName;
@@ -362,19 +292,6 @@ export function formatCreatorsFull(creators: { firstName: string; lastName: stri
     .map(c => `${c.lastName}, ${c.firstName} (${c.creatorType})`)
     .join('; ');
 }
-
-/**
- * The searchable text for an item's creators: every creator's first and last
- * name, at any list position. This is the projection value indexed under the
- * `creators_compact` search key (see {@link buildZoteroSearchDocuments}).
- *
- * It is deliberately distinct from {@link formatCreatorsCompact}, which is the
- * DISPLAY/SORT form ("Lastname et al.") and names only the leading author.
- * Indexing the compact display form made non-leading co-authors and given
- * names unsearchable; the search projection reads this fuller text instead so
- * a user can find an item by ANY creator's name. The single source of truth
- * for "what creator text is searchable" lives here.
- */
 export function creatorsSearchText(creators: { firstName: string; lastName: string }[]): string {
   return creators
     .flatMap(creator => [creator.firstName, creator.lastName])

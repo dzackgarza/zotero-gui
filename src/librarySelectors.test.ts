@@ -49,14 +49,14 @@ function item(
   };
 }
 
-describe('library selectors', () => {
-  const collections: Collection[] = [
-    { kind: 'real', id: 'root', name: 'Root', key: 'ROOTKEY' },
-    { kind: 'real', id: 'child', name: 'Child', parentId: 'root', key: 'CHILDKEY' },
-    { kind: 'real', id: 'grandchild', name: 'Grandchild', parentId: 'child', key: 'GRANDKEY' },
-    { kind: 'real', id: 'sibling', name: 'Sibling', key: 'SIBKEY' },
-  ];
+const collections: Collection[] = [
+  { kind: 'real', id: 'root', name: 'Root', key: 'ROOTKEY' },
+  { kind: 'real', id: 'child', name: 'Child', parentId: 'root', key: 'CHILDKEY' },
+  { kind: 'real', id: 'grandchild', name: 'Grandchild', parentId: 'child', key: 'GRANDKEY' },
+  { kind: 'real', id: 'sibling', name: 'Sibling', key: 'SIBKEY' },
+];
 
+describe('library selectors', () => {
   const items: ZoteroItem[] = [
     item('root-item', 'Root Algebra', ['root'], ['algebra'], false),
     item('child-item', 'Child Algebra', ['child'], ['algebra'], false),
@@ -66,9 +66,6 @@ describe('library selectors', () => {
   ];
 
   it('throws on an unknown or stale collection id that is neither a sentinel nor present', () => {
-    // The selector is a loud invariant guard: an id that is not a view sentinel
-    // and not a present collection must never silently render as empty. App
-    // state reconciliation is responsible for ensuring such an id never arrives.
     expect(() => selectItemsForCollection(items, collections, 'GONE999')).toThrow(
       'Unknown library view or collection id: GONE999',
     );
@@ -86,10 +83,6 @@ describe('library selectors', () => {
   });
 
   it('applies collection tree, tag, and search filters in one selector path', () => {
-    // The selector now owns filtering only; row ordering belongs to the table's
-    // sorting state. This proves the collection-tree + tag + search filters
-    // compose: the 'algebra' tag and query keep only the two algebra items in
-    // the root tree, dropping the topology grandchild and the trashed item.
     const selected = selectVisibleLibraryItems({
       items,
       collections,
@@ -104,10 +97,6 @@ describe('library selectors', () => {
   });
 
   it('projects case-insensitive comparison keys per column for table sorting', () => {
-    // sortableValue is the single comparison source consumed by the TanStack
-    // sortingFn. Title projection is case-folded; creators_compact uses the
-    // compact author formatter; arrays join their entries; absent values sort
-    // as the empty string.
     const titledItem = item('cased', 'ZEBRA Theory', [], [], false);
     const taggedItem = { ...titledItem, tags: ['Algebra', 'Topology'] };
     const titlelessItem: ZoteroItem = { ...titledItem, title: undefined };
@@ -116,6 +105,101 @@ describe('library selectors', () => {
     expect(sortableValue(titledItem, 'creators_compact')).toBe('lovelace');
     expect(sortableValue(taggedItem, 'tags')).toBe('algebra topology');
     expect(sortableValue(titlelessItem, 'title')).toBe('');
+  });
+
+});
+
+describe('citation-key selectors', () => {
+  it('selects families by metadata-derived base, not by trimming the key itself', () => {
+    function record(id: string, surname: string, citekey: string | null, date?: string): ZoteroItem {
+      return { ...item(id, id, [], [], false, citekey), date,
+        creators: [{ firstName: '', lastName: surname, creatorType: 'author' }] };
+    }
+    const records = [
+      record('mori-preprint', 'Mori', 'Mor19', '2019'),
+      record('mori-publication', 'Mori', 'Mor19a', '2019'),
+      record('mori-other-work', 'Mori', 'MOR19B', '2019'),
+      record('mori-last-single', 'Mori', 'Mor19z', '2019'),
+      record('mori-overflow', 'Mori', 'Mor19aa', '2019'),
+      record('mori-matching-assignment', 'Mori', 'Mor19ZZ', '2019'),
+      record('mori-invalid-suffix', 'Mori', 'Mor19aa2', '2019'),
+      record('mo-base', 'Mo', 'Mo'),
+      record('mo-suffix', 'Mo', 'Mob'),
+      record('mor-base', 'Mora', 'Mor'),
+      record('mor-suffix', 'Mora', 'Mora'),
+      record('singleton', 'Doe', 'Doe19', '2019'),
+      record('custom-key', 'Doe', 'Mor19c', '2019'),
+      record('missing-key', 'Mori', null, '2019'),
+      { ...record('deleted', 'Mori', 'Mor19d', '2019'), inTrash: true },
+      { ...record('no-metadata', 'Mori', 'Mor19e', '2019'), creators: [] },
+    ];
+    const view = 'citekey-families';
+    expect(countItemsForCollection(records, collections, view)).toBe(10);
+    expect(selectItemsForCollection(records, collections, view, 'mor19').map(entry => entry.id))
+      .toEqual(['mori-preprint', 'mori-publication', 'mori-other-work', 'mori-last-single',
+        'mori-overflow', 'mori-matching-assignment']);
+    expect(selectItemsForCollection(records, collections, view, 'mo').map(entry => entry.id))
+      .toEqual(['mo-base', 'mo-suffix']);
+    expect(selectItemsForCollection(records, collections, view, 'mor').map(entry => entry.id))
+      .toEqual(['mor-base', 'mor-suffix']);
+    expect(selectItemsForCollection(records, collections, view, 'doe19')).toEqual([]);
+    const ambiguous = [record('mo-base', 'Mo', 'Mo'), record('mo-suffix', 'Mo', 'Mor')];
+    expect(selectItemsForCollection(ambiguous, collections, view, 'mo')).toEqual(ambiguous);
+    expect(selectItemsForCollection(ambiguous, collections, view, 'mor')).toEqual([]);
+    expect(nonstandardCitekeyItems(records).map(entry => entry.id))
+      .toEqual(['mori-invalid-suffix', 'custom-key', 'missing-key', 'no-metadata']);
+    expect(selectVisibleLibraryItems({ items: records, collections, selectedCollectionId: view,
+      selectedTag: null, searchSettings: searchSettings('publication'), citationKeyBase: 'mor19',
+    }).map(entry => entry.id)).toEqual(['mori-publication']);
+  });
+
+  it('includes literal Extra creators in the metadata-derived family base', () => {
+    const records = [
+      { ...item('extra-base', 'Extra base', [], [], false, 'Mor19'), creators: [], date: '2019', extra: 'Author: Mori' },
+      { ...item('extra-suffix', 'Extra suffix', [], [], false, 'Mor19aa'), creators: [], date: '2019', extra: 'Author: Mori' },
+      { ...item('extra-invalid', 'Wrong creator', [], [], false, 'Mor19b'), creators: [], date: '2019', extra: 'Author: Doe' },
+      { ...item('extra-prefixed', 'TeX field', [], [], false, 'Mor19c'), creators: [], date: '2019', extra: 'tex.author: Mori' },
+      { ...item('extra-csl', 'CSL field', [], [], false, 'Mor19d'), creators: [], date: '2019', extra: 'csl.author: Mori' },
+      { ...item('extra-mixed-base', 'Mixed author base', [], [], false, 'DM19'), creators: [{ firstName: '', lastName: 'Doe', creatorType: 'author' }], date: '2019', extra: 'Author: Mori' },
+      { ...item('extra-mixed-suffix', 'Mixed author suffix', [], [], false, 'DM19a'), creators: [{ firstName: '', lastName: 'Doe', creatorType: 'author' }], date: '2019', extra: '"Author": Mori' },
+      { ...item('extra-year-base', 'Year-only base', [], [], false, '19'), creators: [], date: '2019' },
+      { ...item('extra-year-suffix', 'Year-only suffix', [], [], false, '19a'), creators: [], date: '2019' },
+    ];
+    expect(selectItemsForCollection(records, collections, 'citekey-families', 'mor19').map(entry => entry.id))
+      .toEqual(['extra-base', 'extra-suffix']);
+    expect(selectItemsForCollection(records, collections, 'citekey-families', 'dm19').map(entry => entry.id))
+      .toEqual(['extra-mixed-base', 'extra-mixed-suffix']);
+    expect(selectItemsForCollection(records, collections, 'citekey-families', '19').map(entry => entry.id))
+      .toEqual(['extra-year-base', 'extra-year-suffix']);
+    expect(nonstandardCitekeyItems(records).map(entry => entry.id)).toEqual(['extra-invalid', 'extra-prefixed', 'extra-csl']);
+  });
+
+  it.each([
+    ['Date: 2019', '', 'Mor19'], ['Issued: 2019', undefined, 'Mor19'],
+    ['Date Decided: 2019', '', 'Mor19'], ['Issue Date: 2019', '', 'Mor19'],
+    ['Date Enacted: 2019', '', 'Mor19'], ['Date: 2018\nIssued: 2019', '', 'Mor19'],
+    ['"Date": 2019', '', 'Mor19'], ['{:Date: 2019}', '', 'Mor19'],
+    ['Date: 2018', '2019', 'Mor19'], ['csl.date: 2019', '', 'Mor'],
+    ['tex.date: 2019', '', 'Mor'], ['Date=2019', '', 'Mor'], ['Date: 2019\nIssued:', '', 'Mor'],
+  ] as [string, string | undefined, string][])('uses the effective date (%s)', (extra, date, base) => {
+    const records = [base, base + 'a', base === 'Mor' ? 'Mor19' : 'Mor18b'].map((citekey, index) => ({
+      ...item(String(index), citekey, [], [], false, citekey), creators: [], date, extra: 'Author: Mori\n' + extra,
+    }));
+    expect(selectItemsForCollection(records, collections, 'citekey-families', base.toLowerCase())).toEqual(records.slice(0, 2));
+    expect(nonstandardCitekeyItems(records)).toEqual(records.slice(2));
+  });
+
+  it('uses the item type’s primary creator before editor fallbacks', () => {
+    const creators = [
+      { firstName: '', lastName: 'Doe', creatorType: 'editor' },
+      { firstName: '', lastName: 'Mori', creatorType: 'inventor' },
+    ];
+    const records: ZoteroItem[] = [
+      { ...item('patent-base', 'Patent', [], [], false, 'Mor19'), itemType: 'patent', creators, date: '2019' },
+      { ...item('patent-suffix', 'Patent variant', [], [], false, 'Mor19a'), itemType: 'patent', creators, date: '2019' },
+    ];
+    expect(selectItemsForCollection(records, collections, 'citekey-families', 'mor19')).toEqual(records);
+    expect(nonstandardCitekeyItems(records)).toEqual([]);
   });
 
   it('accepts generated citekeys with standard disambiguation suffixes', () => {

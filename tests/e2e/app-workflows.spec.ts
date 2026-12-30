@@ -236,3 +236,45 @@ test('keeps a second toast visible for its own full duration', async ({ page, co
   await page.waitForTimeout(2200);
   await expect(page.getByText('APA Citation copied to clipboard!')).toHaveCount(0);
 });
+
+
+test('compares citation-key families without grouping unrelated prefixes or custom keys', async ({ page, request }) => {
+  await setFixtureScenario(request, 'citation-key-families');
+  await page.goto('/');
+  await page.locator('table tbody tr').filter({ hasText: 'Custom assigned key' }).click();
+  await expect(page.getByText('Item Inspector', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /Citation Key Families/ }).click();
+  await expect(page.getByText('Item Inspector', { exact: true })).toHaveCount(0);
+
+  const family = page.getByLabel('Base citation key');
+  const rows = page.locator('table tbody tr');
+  await expect(family.locator('option')).toHaveText(['mo (2)', 'mor (2)', 'mor19 (7)']);
+  await expect(family).toHaveValue('mo');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.filter({ hasText: 'Mo first work' })).toHaveCount(1);
+  await expect(rows.filter({ hasText: 'Mo second work' })).toHaveCount(1);
+
+  await family.selectOption('mor');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.filter({ hasText: 'Mora first work' })).toHaveCount(1);
+  await expect(rows.filter({ hasText: 'Mora second work' })).toHaveCount(1);
+
+  await family.selectOption('mor19');
+  await expect(rows).toHaveCount(7);
+  for (const title of ['Mori preprint', 'Mori publication', 'Mori distinct work',
+    'Mori last single letter', 'Mori overflow suffix', 'Mori matching assignment', 'Mori Extra author']) {
+    await expect(rows.filter({ hasText: title })).toHaveCount(1);
+  }
+  const search = page.getByPlaceholder('Search authors, titles, DOI, tags...');
+  await search.fill('publication');
+  await expect(rows).toHaveCount(1);
+  await expect(rows.filter({ hasText: 'Mori publication' })).toHaveCount(1);
+  await search.clear();
+  await expect(rows).toHaveCount(7);
+
+  await page.getByRole('button', { name: 'Nonstandard Citation Key', exact: true }).click();
+  await expect(rows).toHaveCount(3);
+  await expect(rows.filter({ hasText: 'Custom assigned key' })).toHaveCount(1);
+  await expect(rows.filter({ hasText: 'Unrelated Extra author' })).toHaveCount(1);
+  await expect(rows.filter({ hasText: 'Mori invalid suffix' })).toHaveCount(1);
+});
